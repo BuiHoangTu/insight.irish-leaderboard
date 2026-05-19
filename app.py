@@ -1,0 +1,1053 @@
+import time
+from datetime import datetime, timezone
+from io import StringIO
+from html import escape
+
+import pandas as pd
+import requests
+import gradio as gr
+
+# =========================
+# CONFIG
+# =========================
+DATASET_URL = "https://docs.google.com/spreadsheets/d/1m1TI393z1Skgwa2YvAEMpR4ezZSDPbmdhhtOjCO6JD8/export?format=csv&gid=0"
+REFRESH_SECONDS = 60
+REQUEST_TIMEOUT = 10
+
+CONTACT_EMAIL = "research@example.com"
+
+LOGO_UDARAS = "https://udaras.ie/assets/uploads/2024/07/UnaG_CMYK.png"
+LOGO_UCC = "https://aiforireland.ie/assets/ucc-BjvhBLG9.png"
+LOGO_UL = "https://www.ul.ie/themes/custom/ul/logo.svg"
+
+ALL_SENTINEL = "All"
+DEFAULT_SORT = "Rank"
+DEFAULT_DIRECTION = "Ascending"
+DEFAULT_LANGUAGE = "English"
+
+# =========================
+# CACHE
+# =========================
+_cache = {
+    "df": None,
+    "last_fetch": 0,
+    "last_updated": None,
+    "error": None,
+}
+
+# =========================
+# TEXT
+# =========================
+TEXTS = {
+    "English": {
+        "title": "IE Irish LLM Leaderboard",
+        "subtitle": "Evaluating large language models on Irish-focused benchmarks.",
+        "leaderboard_tab": "🏅 Leaderboard",
+        "methodology_tab": "📘 Methodology",
+        "submit_tab": "📌 Submit",
+        "search_label": "Search",
+        "search_placeholder": "Search model, benchmark, etc.",
+        "license_label": "License",
+        "sort_label": "Sort by",
+        "order_label": "Sort direction",
+        "language_label": "Language / Teanga",
+        "refresh_label": "Manual Refresh",
+        "irish_notice": "",
+        "rank_explanation": (
+            "**Rank** is based on the **Aggregate** score. "
+            "**Aggregate** is the mean across all benchmark score columns shown in the table. "
+            "**Average** is currently treated as the same value as **Aggregate**."
+        ),
+        "table_hint": (
+            "Use the controls on the left to sort safely. Built-in column header arrow sorting has been disabled "
+            "to avoid the disappearing, freezing, and scrolling glitches reported during browser testing."
+        ),
+        "methodology_title": "Irish LLM Benchmark Methodology",
+        "methodology_body": f"""
+This leaderboard benchmarks large language models on Irish-focused tasks. Irish, a language classified by UNESCO as definitely endangered, risks being left behind in the era of Generative AI due to the scarcity of linguistic resources. This leaderboard aims to assess and track LLM performance on the language across several dimensions.
+
+### Benchmarks
+
+**IRLBench**  
+Sourced from the 2024 Irish Leaving Certificate. The dataset spans 12 representative subjects and evaluates long-form generation and reasoning capabilities, providing a comprehensive assessment of both answer correctness and language fidelity.
+
+**IrishQA**  
+A multiple choice question-answering dataset on topics surrounding Ireland and its cultural nuances. The dataset has a total of 400 question-answer pairs. Each pair is accompanied by a paragraph containing the contextual information necessary to answer the question.
+
+**Irish-BLiMP**  
+A dataset of 1,020 minimal sentence pairs spanning a taxonomy of 11 linguistic features and 102 paradigms.
+
+**IrishMultiJail (TBU)**  
+Planned benchmark focusing on multilingual safety and jailbreak robustness for Irish / Irish-context prompts.
+
+**Irish GDPval (TBU)**  
+Planned benchmark focusing on Irish language and Ireland-relevant capabilities aligned with GDPval-style evaluation.
+
+### Aggregation
+
+Scores across the benchmarks are aggregated into an overall ranking.
+""",
+        "submit_title": "Submit",
+        "submit_body": f"""
+If you would like to submit a model, report an issue, or contact the research team, please email:
+
+**[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})**
+
+A dedicated public submission workflow can be added later when the leaderboard goes live.
+""",
+        "total_models": "Total Models",
+        "open_models": "Open Models",
+        "updated": "Last updated",
+        "source": "Source",
+        "warning": "Warning",
+        "source_value": "Google Sheets (live)",
+        "attribution": "Logos shown for attribution and partnership acknowledgement.",
+        "no_data": "No data available.",
+    },
+    "Irish": {
+        "title": "IE Clár Ceannais LLM na hÉireann",
+        "subtitle": "Evaluating large language models on Irish-focused benchmarks.",
+        "leaderboard_tab": "🏅 Leaderboard",
+        "methodology_tab": "📘 Methodology",
+        "submit_tab": "📌 Submit",
+        "search_label": "Cuardaigh",
+        "search_placeholder": "Cuardaigh samhail, tagarmharc, srl.",
+        "license_label": "Ceadúnas",
+        "sort_label": "Sórtáil de réir",
+        "order_label": "Treo sórtála",
+        "language_label": "Language / Teanga",
+        "refresh_label": "Athnuaigh de láimh",
+        "irish_notice": "🇮🇪 **Sampla as Gaeilge:** Tá an clár ceannais seo á fhorbairt ag an bhfoireann taighde in Éirinn.",
+        "rank_explanation": (
+            "Tá an **Rang** bunaithe ar an scór **Aggregate**. "
+            "Is é **Aggregate** an meán trasna na gcolún scórála sa tábla. "
+            "Faoi láthair, caitear le **Average** mar an luach céanna le **Aggregate**."
+        ),
+        "table_hint": (
+            "Úsáid na rialuithe ar chlé chun sórtáil shábháilte a dhéanamh. Tá sórtáil leis na saigheada sa cheanntásc "
+            "díchumasaithe chun fadhbanna imeachta sonraí, reoite, agus scrollaithe a sheachaint."
+        ),
+        "methodology_title": "Modheolaíocht Thagarmharcanna LLM na hÉireann",
+        "methodology_body": f"""
+This leaderboard benchmarks large language models on Irish-focused tasks. Irish, a language classified by UNESCO as definitely endangered, risks being left behind in the era of Generative AI due to the scarcity of linguistic resources. This leaderboard aims to assess and track LLM performance on the language across several dimensions.
+
+🇮🇪 **Sampla amháin as Gaeilge:** Tá an leagan Gaeilge seo anseo chun a léiriú go n-oibríonn an scorán teanga.
+
+### Benchmarks
+
+**IRLBench**  
+Sourced from the 2024 Irish Leaving Certificate. The dataset spans 12 representative subjects and evaluates long-form generation and reasoning capabilities, providing a comprehensive assessment of both answer correctness and language fidelity.
+
+**IrishQA**  
+A multiple choice question-answering dataset on topics surrounding Ireland and its cultural nuances. The dataset has a total of 400 question-answer pairs. Each pair is accompanied by a paragraph containing the contextual information necessary to answer the question.
+
+**Irish-BLiMP**  
+A dataset of 1,020 minimal sentence pairs spanning a taxonomy of 11 linguistic features and 102 paradigms.
+
+**IrishMultiJail (TBU)**  
+Planned benchmark focusing on multilingual safety and jailbreak robustness for Irish / Irish-context prompts.
+
+**Irish GDPval (TBU)**  
+Planned benchmark focusing on Irish language and Ireland-relevant capabilities aligned with GDPval-style evaluation.
+
+### Aggregation
+
+Scores across the benchmarks are aggregated into an overall ranking.
+""",
+        "submit_title": "Cur isteach",
+        "submit_body": f"""
+To submit a model, report an issue, or contact the research team, please email:
+
+**[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})**
+
+Is féidir sreabhadh poiblí cur isteach a chur leis níos déanaí nuair a bheidh an clár ceannais beo go hoifigiúil.
+""",
+        "total_models": "Líon Samhlacha",
+        "open_models": "Samhlacha Oscailte",
+        "updated": "Nuashonraithe",
+        "source": "Foinse",
+        "warning": "Rabhadh",
+        "source_value": "Google Sheets (beo)",
+        "attribution": "Taispeántar na lógónna mar admháil ar chomhpháirtíocht agus ar thacaíocht.",
+        "no_data": "Níl sonraí ar fáil.",
+    },
+}
+
+# =========================
+# HELPERS
+# =========================
+def now_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.loc[:, ~df.columns.astype(str).str.contains(r"^Unnamed", case=False, na=False)].copy()
+    df.columns = [str(c).strip() for c in df.columns]
+
+    for col in df.columns:
+        if df[col].dtype == object:
+            df[col] = df[col].astype(str).str.strip()
+
+    df = df.dropna(how="all").copy()
+
+    bad_tokens = {"", "nan", "none", "null", "<na>"}
+    keep_mask = []
+    for _, row in df.iterrows():
+        vals = [str(v).strip().lower() for v in row.tolist()]
+        keep_mask.append(any(v not in bad_tokens for v in vals))
+    df = df[pd.Series(keep_mask, index=df.index)].copy()
+
+    return df.reset_index(drop=True)
+
+
+def identify_benchmark_columns(df: pd.DataFrame):
+    excluded = {
+        "rank", "aggregate", "average", "avg",
+        "model", "model name", "name", "family", "provider",
+        "organisation", "organization", "developer",
+        "license", "licence", "notes", "comment", "comments",
+        "url", "link", "model url", "hf link",
+        "parameters", "params", "size", "open?"
+    }
+
+    numeric_cols = []
+    for col in df.columns:
+        series_num = pd.to_numeric(df[col], errors="coerce")
+        if series_num.notna().mean() > 0.6:
+            numeric_cols.append(col)
+
+    benchmark_cols = [c for c in numeric_cols if c.strip().lower() not in excluded]
+
+    if not benchmark_cols:
+        benchmark_cols = [
+            c for c in numeric_cols
+            if c.strip().lower() not in {"rank", "aggregate", "average", "avg"}
+        ]
+
+    return benchmark_cols
+
+
+def get_license_col(df: pd.DataFrame):
+    for c in ["License", "Licence"]:
+        if c in df.columns:
+            return c
+    return None
+
+
+def fetch_data(force=False):
+    global _cache
+
+    if (
+        not force
+        and _cache["df"] is not None
+        and (time.time() - _cache["last_fetch"] < REFRESH_SECONDS)
+    ):
+        return _cache["df"], _cache["last_updated"], _cache["error"]
+
+    try:
+        r = requests.get(DATASET_URL, timeout=REQUEST_TIMEOUT)
+        r.raise_for_status()
+
+        df = pd.read_csv(StringIO(r.text))
+        df = clean_dataframe(df)
+
+        numeric_view = df.copy()
+        for col in numeric_view.columns:
+            numeric_view[col] = pd.to_numeric(numeric_view[col], errors="coerce")
+
+        benchmark_cols = identify_benchmark_columns(df)
+
+        if benchmark_cols:
+            df["Aggregate"] = numeric_view[benchmark_cols].mean(axis=1).round(2)
+        else:
+            df["Aggregate"] = pd.NA
+
+        df["Average"] = df["Aggregate"]
+
+        agg_num = pd.to_numeric(df["Aggregate"], errors="coerce")
+        df["Rank"] = agg_num.rank(method="min", ascending=False).astype("Int64")
+
+        preferred_front = ["Rank", "License", "Licence", "Model", "Model Name", "Aggregate", "Average"]
+        ordered = [c for c in preferred_front if c in df.columns]
+        ordered += [c for c in df.columns if c not in ordered]
+        df = df[ordered]
+
+        if "Rank" in df.columns:
+            df = df.sort_values(by="Rank", ascending=True, na_position="last").reset_index(drop=True)
+
+        df = df.fillna("")
+
+        _cache["df"] = df
+        _cache["last_fetch"] = time.time()
+        _cache["last_updated"] = now_iso()
+        _cache["error"] = None
+
+        return df, _cache["last_updated"], None
+
+    except Exception as e:
+        error_msg = str(e)
+        if _cache["df"] is not None:
+            _cache["error"] = error_msg
+            return _cache["df"], _cache["last_updated"], error_msg
+        return pd.DataFrame(), "Error", error_msg
+
+
+def get_license_choices(df: pd.DataFrame):
+    if df.empty:
+        return [ALL_SENTINEL]
+
+    license_col = get_license_col(df)
+    if not license_col:
+        return [ALL_SENTINEL]
+
+    vals = (
+        df[license_col].dropna()
+        .astype(str)
+        .str.strip()
+        .replace("", pd.NA)
+        .dropna()
+        .unique()
+        .tolist()
+    )
+    cleaned = [v for v in vals if str(v).strip().lower() not in {"nan", "none", "null", "<na>"}]
+    return [ALL_SENTINEL] + sorted(cleaned)
+
+
+def get_sort_choices(df: pd.DataFrame):
+    if df.empty:
+        return [DEFAULT_SORT]
+    cols = list(df.columns)
+    if DEFAULT_SORT in cols:
+        return cols
+    return [DEFAULT_SORT] + cols
+
+
+def apply_filters(df, search, license_filter, sort_by, sort_dir):
+    if df.empty:
+        return df.copy()
+
+    out = df.copy()
+
+    if search:
+        s = str(search).strip()
+        if s:
+            mask = out.apply(
+                lambda row: row.astype(str).str.contains(s, case=False, na=False).any(),
+                axis=1
+            )
+            out = out[mask]
+
+    license_col = get_license_col(out)
+    if license_col and license_filter not in [None, "", ALL_SENTINEL]:
+        out = out[out[license_col].astype(str) == str(license_filter)]
+
+    effective_sort = sort_by if sort_by in out.columns else DEFAULT_SORT
+    ascending = (sort_dir == "Ascending")
+
+    if effective_sort in out.columns:
+        numeric_sort = pd.to_numeric(out[effective_sort], errors="coerce")
+        if numeric_sort.notna().sum() > 0:
+            out["_sort_key"] = numeric_sort
+            out = out.sort_values("_sort_key", ascending=ascending, na_position="last")
+            out = out.drop(columns=["_sort_key"])
+        else:
+            out = out.sort_values(effective_sort, ascending=ascending, na_position="last")
+
+    return out.reset_index(drop=True)
+
+
+def format_cell(val):
+    if pd.isna(val):
+        return ""
+    sval = str(val).strip()
+    if sval.lower() in {"nan", "none", "null", "<na>"}:
+        return ""
+    if isinstance(val, float):
+        return f"{val:.2f}"
+    return sval
+
+
+def render_table_html(df, language):
+    t = TEXTS[language]
+
+    if df.empty:
+        return f"""
+        <div class="table-wrap">
+            <div class="empty-state">{escape(t["no_data"])}</div>
+        </div>
+        """
+
+    header_html = "".join(f"<th>{escape(str(col))}</th>" for col in df.columns)
+
+    rows = []
+    for _, row in df.iterrows():
+        tds = []
+        for col in df.columns:
+            tds.append(f"<td>{escape(format_cell(row[col]))}</td>")
+        rows.append("<tr>" + "".join(tds) + "</tr>")
+
+    return f"""
+    <div class="table-wrap">
+        <table class="leaderboard-table">
+            <thead>
+                <tr>{header_html}</tr>
+            </thead>
+            <tbody>
+                {''.join(rows)}
+            </tbody>
+        </table>
+    </div>
+    """
+
+
+def render_header_html(language):
+    t = TEXTS[language]
+    return f"""
+    <div class="hero">
+        <div class="hero-title">{escape(t["title"])}</div>
+        <div class="hero-subtitle">{escape(t["subtitle"])}</div>
+        <div class="hero-line"></div>
+    </div>
+    """
+
+
+def render_stats_html(language, df, updated):
+    t = TEXTS[language]
+    license_col = get_license_col(df)
+    open_count = 0
+    if license_col:
+        open_count = df[license_col].astype(str).str.contains("open", case=False, na=False).sum()
+
+    return f"""
+    <div class="stats-grid">
+        <div><strong>{t["total_models"]}:</strong> {len(df)}</div>
+        <div><strong>{t["open_models"]}:</strong> {open_count}</div>
+        <div><strong>{t["updated"]}:</strong> {escape(str(updated))}</div>
+        <div><strong>{t["source"]}:</strong> {escape(t["source_value"])}</div>
+    </div>
+    """
+
+
+def render_logos_html(language):
+    t = TEXTS[language]
+    return f"""
+    <div class="logos-wrap">
+        <img src="{LOGO_UDARAS}" alt="Údarás na Gaeltachta" onerror="this.style.display='none'">
+        <img src="{LOGO_UCC}" alt="UCC" onerror="this.style.display='none'">
+        <img src="{LOGO_UL}" alt="University of Limerick" onerror="this.style.display='none'">
+    </div>
+    <div class="logos-caption">{escape(t["attribution"])}</div>
+    """
+
+
+def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refresh=False):
+    t = TEXTS[language]
+    df, updated, error = fetch_data(force=force_refresh)
+
+    license_choices = get_license_choices(df)
+    sort_choices = get_sort_choices(df)
+    language_choices = ["English", "Irish"]
+
+    safe_language = language if language in language_choices else DEFAULT_LANGUAGE
+    safe_search = search if search is not None else ""
+    safe_license = license_filter if license_filter in license_choices else ALL_SENTINEL
+    safe_sort = sort_by if sort_by in sort_choices else DEFAULT_SORT
+    safe_dir = sort_dir if sort_dir in ["Ascending", "Descending"] else DEFAULT_DIRECTION
+
+    filtered = apply_filters(df, safe_search, safe_license, safe_sort, safe_dir)
+    warning_md = f"⚠️ **{t['warning']}:** {error}" if error else ""
+
+    return (
+        render_header_html(safe_language),
+        render_stats_html(safe_language, filtered, updated),
+        warning_md,
+        render_table_html(filtered, safe_language),
+        t["rank_explanation"],
+        t["table_hint"],
+        t["irish_notice"],
+        "## " + t["methodology_title"],
+        t["methodology_body"],
+        "## " + t["submit_title"],
+        t["submit_body"],
+        render_logos_html(safe_language),
+        gr.update(label=t["search_label"], placeholder=t["search_placeholder"], value=safe_search),
+        gr.update(label=t["license_label"], choices=license_choices, value=safe_license),
+        gr.update(label=t["sort_label"], choices=sort_choices, value=safe_sort),
+        gr.update(label=t["order_label"], choices=["Ascending", "Descending"], value=safe_dir),
+        gr.update(label=t["language_label"], choices=language_choices, value=safe_language),
+        gr.update(value=t["refresh_label"]),
+    )
+
+
+# =========================
+# INITIAL DATA
+# =========================
+df_init, updated_init, error_init = fetch_data(force=True)
+license_choices_init = get_license_choices(df_init)
+sort_choices_init = get_sort_choices(df_init)
+
+# =========================
+# CSS
+# =========================
+CUSTOM_CSS = """
+footer { display: none !important; }
+
+:root {
+    color-scheme: light !important;
+    --body-background-fill: #ffffff !important;
+    --body-background-fill-subdued: #fbfdfb !important;
+    --background-fill-primary: #ffffff !important;
+    --background-fill-secondary: #ffffff !important;
+    --block-background-fill: #ffffff !important;
+    --block-border-color: #d9e7dd !important;
+    --input-background-fill: #ffffff !important;
+    --input-border-color: #cfe1d4 !important;
+    --button-primary-background-fill: #169b62 !important;
+    --button-primary-background-fill-hover: #128451 !important;
+    --button-primary-text-color: #ffffff !important;
+    --button-secondary-background-fill: #eff8f2 !important;
+    --button-secondary-background-fill-hover: #e4f4e9 !important;
+    --button-secondary-text-color: #14532d !important;
+    --button-secondary-border-color: #b8d9c1 !important;
+}
+
+html,
+body,
+.gradio-container,
+.app,
+.main,
+form {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+}
+
+.gradio-container * {
+    box-shadow: none !important;
+}
+
+.gradio-container,
+.gradio-container div,
+.gradio-container section,
+.gradio-container article,
+.gradio-container aside,
+.gradio-container fieldset,
+.gradio-container .gr-block,
+.gradio-container .gr-box,
+.gradio-container .gr-panel,
+.gradio-container .gr-group,
+.gradio-container .gr-form,
+.gradio-container .gr-column,
+.gradio-container .gr-row,
+.gradio-container .wrap,
+.gradio-container .container,
+.gradio-container [data-testid],
+.gradio-container [role="radiogroup"] {
+    background: #ffffff !important;
+    color: #111827 !important;
+}
+
+.sidebar-card,
+.sidebar-card > div,
+.sidebar-card > div > div,
+.sidebar-card .gr-block,
+.sidebar-card .gr-box,
+.sidebar-card .gr-panel,
+.sidebar-card .gr-group,
+.sidebar-card .gr-form,
+.sidebar-card .gr-column,
+.sidebar-card .gr-row,
+.sidebar-card .wrap,
+.sidebar-card .container,
+.sidebar-card [data-testid],
+.sidebar-card fieldset,
+.sidebar-card label,
+.sidebar-card span {
+    background: #ffffff !important;
+    color: #111827 !important;
+    background-image: none !important;
+}
+
+.table-card,
+.table-card > div,
+.table-card > div > div,
+.table-card .gr-block,
+.table-card .gr-box,
+.table-card .gr-panel,
+.table-card .gr-group,
+.table-card .gr-form,
+.table-card .gr-column,
+.table-card .gr-row,
+.table-card .wrap,
+.table-card .container,
+.table-card [data-testid],
+.table-card fieldset,
+.table-card label,
+.table-card span {
+    background: #ffffff !important;
+    color: #111827 !important;
+    background-image: none !important;
+}
+
+.main-shell {
+    max-width: 1140px !important;
+    margin: 0 auto !important;
+    padding: 10px 16px 28px 16px !important;
+    background: #ffffff !important;
+}
+
+.hero {
+    background: #ffffff !important;
+    border: 1px solid #d9e7dd !important;
+    border-radius: 14px !important;
+    padding: 18px 18px 14px 18px !important;
+    margin-bottom: 16px !important;
+}
+
+.hero-title {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: #14532d !important;
+    margin-bottom: 8px !important;
+}
+
+.hero-subtitle {
+    font-size: 13px !important;
+    color: #4b5563 !important;
+    margin-bottom: 12px !important;
+}
+
+.hero-line {
+    height: 4px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(
+        90deg,
+        #169b62 0%,
+        #169b62 33.333%,
+        #ffffff 33.333%,
+        #ffffff 66.666%,
+        #ff883e 66.666%,
+        #ff883e 100%
+    ) !important;
+    border: 1px solid #e8eee9 !important;
+}
+
+.content-shell {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.main-row {
+    align-items: flex-start !important;
+    gap: 12px !important;
+}
+
+.sidebar-card,
+.table-card,
+.light-card {
+    background: #ffffff !important;
+    border: 1px solid #d9e7dd !important;
+    border-radius: 10px !important;
+    padding: 12px !important;
+}
+
+.sidebar-card {
+    min-width: 300px !important;
+    max-width: 300px !important;
+}
+
+.table-card {
+    min-height: 100% !important;
+}
+
+.tab-nav {
+    margin-bottom: 12px !important;
+    border-bottom: 1px solid #d9e7dd !important;
+    background: #ffffff !important;
+}
+
+.tab-nav button {
+    background: #ffffff !important;
+    border: none !important;
+    padding: 8px 12px !important;
+    margin-right: 6px !important;
+}
+
+.tab-nav button span {
+    color: #4b5563 !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+}
+
+.tab-nav button.selected {
+    background: #ffffff !important;
+    border: 1px solid #d9e7dd !important;
+    border-bottom: 1px solid #ffffff !important;
+    border-radius: 8px 8px 0 0 !important;
+    position: relative !important;
+}
+
+.tab-nav button.selected::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: -1px !important;
+    height: 3px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #169b62 0%, #ff883e 100%) !important;
+}
+
+.tab-nav button.selected span {
+    color: #14532d !important;
+}
+
+label,
+.block-label {
+    color: #14532d !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+}
+
+input,
+textarea,
+select,
+option {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #cfe1d4 !important;
+    border-radius: 8px !important;
+}
+
+textarea::placeholder,
+input::placeholder {
+    color: #9ca3af !important;
+    opacity: 1 !important;
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+    border-color: #169b62 !important;
+    box-shadow: 0 0 0 2px rgba(22, 155, 98, 0.10) !important;
+}
+
+[data-testid="dropdown"],
+[data-testid="dropdown"] *,
+[data-testid="dropdown"] span,
+[data-testid="dropdown"] input,
+[data-testid="dropdown"] button {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #cfe1d4 !important;
+    background-image: none !important;
+}
+
+fieldset,
+[role="radiogroup"] {
+    background: #ffffff !important;
+    border: none !important;
+    gap: 10px !important;
+}
+
+fieldset label {
+    background: #ffffff !important;
+    border: 1px solid #cfe1d4 !important;
+    border-radius: 999px !important;
+    padding: 6px 12px !important;
+    color: #14532d !important;
+}
+
+fieldset label:hover {
+    background: #f5fbf7 !important;
+}
+
+fieldset label:has(input:checked) {
+    background: #eff8f2 !important;
+    border-color: #b8d9c1 !important;
+}
+
+button,
+.gr-button {
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+}
+
+button.secondary,
+.gr-button-secondary,
+button[variant="secondary"] {
+    background: linear-gradient(180deg, #eff8f2 0%, #e4f4e9 100%) !important;
+    color: #14532d !important;
+    border: 1px solid #b8d9c1 !important;
+}
+
+button.secondary:hover,
+.gr-button-secondary:hover,
+button[variant="secondary"]:hover {
+    background: linear-gradient(180deg, #e4f4e9 0%, #d9efdf 100%) !important;
+}
+
+button.primary,
+.gr-button-primary {
+    background: #169b62 !important;
+    color: #ffffff !important;
+    border: 1px solid #128451 !important;
+}
+
+button.primary:hover,
+.gr-button-primary:hover {
+    background: #128451 !important;
+}
+
+.stats-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    row-gap: 4px !important;
+    margin-bottom: 8px !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    color: #111827 !important;
+    background: #ffffff !important;
+}
+
+.stats-grid strong {
+    color: #14532d !important;
+}
+
+.table-wrap {
+    width: 100% !important;
+    max-height: 430px !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    border: 1px solid #d9e7dd !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+}
+
+.leaderboard-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: #ffffff !important;
+    font-size: 13px !important;
+}
+
+.leaderboard-table thead,
+.leaderboard-table thead tr,
+.leaderboard-table thead th {
+    background: linear-gradient(180deg, #f7fcf8 0%, #eef8f1 100%) !important;
+    color: #14532d !important;
+}
+
+.leaderboard-table thead th {
+    position: sticky !important;
+    top: 0 !important;
+    border-bottom: 1px solid #d9e7dd !important;
+    padding: 10px 10px !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    z-index: 2 !important;
+    font-weight: 700 !important;
+}
+
+.leaderboard-table td {
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 10px 10px !important;
+    border-bottom: 1px solid #eef4ef !important;
+    white-space: nowrap !important;
+    vertical-align: top !important;
+}
+
+.leaderboard-table tbody tr:nth-child(even) td {
+    background: #fcfefd !important;
+}
+
+.leaderboard-table tbody tr:hover td {
+    background: #f4fbf6 !important;
+}
+
+.notice-text,
+.notice-text *,
+.markdown,
+.markdown *,
+.prose,
+.prose *,
+.gr-markdown,
+.gr-markdown * {
+    color: #111827 !important;
+    background: #ffffff !important;
+}
+
+.notice-text strong,
+.markdown strong,
+.prose strong {
+    color: #14532d !important;
+}
+
+.empty-state {
+    padding: 20px !important;
+    color: #6b7280 !important;
+    background: #ffffff !important;
+}
+
+.logos-wrap {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 36px !important;
+    flex-wrap: wrap !important;
+    margin-top: 18px !important;
+    background: #ffffff !important;
+}
+
+.logos-wrap img {
+    max-height: 42px !important;
+    width: auto !important;
+    object-fit: contain !important;
+    background: transparent !important;
+}
+
+.logos-caption {
+    text-align: center !important;
+    font-size: 12px !important;
+    color: #6b7280 !important;
+    margin-top: 8px !important;
+    background: #ffffff !important;
+}
+
+#warning-box {
+    margin-bottom: 8px !important;
+}
+
+@media (max-width: 900px) {
+    .sidebar-card {
+        min-width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+"""
+
+# =========================
+# UI
+# =========================
+with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
+    with gr.Column(elem_classes=["main-shell"]):
+        header_html = gr.HTML(render_header_html(DEFAULT_LANGUAGE))
+
+        with gr.Tabs():
+            with gr.Tab(TEXTS["English"]["leaderboard_tab"]):
+                with gr.Group(elem_classes=["content-shell"]):
+                    with gr.Row(equal_height=False, elem_classes=["main-row"]):
+                        with gr.Column(scale=0, min_width=300):
+                            with gr.Group(elem_classes=["sidebar-card"]):
+                                search = gr.Textbox(
+                                    label=TEXTS["English"]["search_label"],
+                                    placeholder=TEXTS["English"]["search_placeholder"],
+                                    value="",
+                                    lines=1
+                                )
+
+                                license_filter = gr.Dropdown(
+                                    choices=license_choices_init,
+                                    value=ALL_SENTINEL,
+                                    label=TEXTS["English"]["license_label"],
+                                    allow_custom_value=False,
+                                    interactive=True
+                                )
+
+                                sort_by = gr.Dropdown(
+                                    choices=sort_choices_init,
+                                    value=DEFAULT_SORT,
+                                    label=TEXTS["English"]["sort_label"],
+                                    allow_custom_value=False,
+                                    interactive=True
+                                )
+
+                                sort_dir = gr.Radio(
+                                    choices=["Ascending", "Descending"],
+                                    value=DEFAULT_DIRECTION,
+                                    label=TEXTS["English"]["order_label"]
+                                )
+
+                                language = gr.Dropdown(
+                                    choices=["English", "Irish"],
+                                    value=DEFAULT_LANGUAGE,
+                                    label=TEXTS["English"]["language_label"],
+                                    allow_custom_value=False,
+                                    interactive=True
+                                )
+
+                                refresh_btn = gr.Button(TEXTS["English"]["refresh_label"], variant="secondary")
+
+                        with gr.Column(scale=1, min_width=600):
+                            with gr.Group(elem_classes=["table-card"]):
+                                stats_html = gr.HTML(render_stats_html(DEFAULT_LANGUAGE, df_init, updated_init))
+                                warning_md = gr.Markdown(
+                                    "" if not error_init else f"⚠️ **Warning:** {error_init}",
+                                    elem_id="warning-box"
+                                )
+                                table_html = gr.HTML(render_table_html(df_init, DEFAULT_LANGUAGE))
+                                rank_md = gr.Markdown(TEXTS["English"]["rank_explanation"], elem_classes=["notice-text"])
+                                hint_md = gr.Markdown(TEXTS["English"]["table_hint"], elem_classes=["notice-text"])
+                                irish_notice_md = gr.Markdown("", elem_classes=["notice-text"])
+
+            with gr.Tab(TEXTS["English"]["methodology_tab"]):
+                with gr.Group(elem_classes=["light-card"]):
+                    methodology_title = gr.Markdown("## " + TEXTS["English"]["methodology_title"])
+                    methodology_body = gr.Markdown(TEXTS["English"]["methodology_body"])
+
+            with gr.Tab(TEXTS["English"]["submit_tab"]):
+                with gr.Group(elem_classes=["light-card"]):
+                    submit_title = gr.Markdown("## " + TEXTS["English"]["submit_title"])
+                    submit_body = gr.Markdown(TEXTS["English"]["submit_body"])
+
+        logos_html = gr.HTML(render_logos_html(DEFAULT_LANGUAGE))
+
+    inputs = [language, search, license_filter, sort_by, sort_dir]
+    outputs = [
+        header_html,
+        stats_html,
+        warning_md,
+        table_html,
+        rank_md,
+        hint_md,
+        irish_notice_md,
+        methodology_title,
+        methodology_body,
+        submit_title,
+        submit_body,
+        logos_html,
+        search,
+        license_filter,
+        sort_by,
+        sort_dir,
+        language,
+        refresh_btn,
+    ]
+
+    def update_ui(language_val, search_val, license_val, sort_by_val, sort_dir_val, force=False):
+        return refresh_all(
+            language_val,
+            search_val,
+            license_val,
+            sort_by_val,
+            sort_dir_val,
+            force_refresh=force
+        )
+
+    for comp in [language, search, license_filter, sort_by, sort_dir]:
+        comp.change(fn=update_ui, inputs=inputs, outputs=outputs)
+
+    refresh_btn.click(
+        fn=lambda a, b, c, d, e: update_ui(a, b, c, d, e, True),
+        inputs=inputs,
+        outputs=outputs
+    )
+
+    demo.load(fn=update_ui, inputs=inputs, outputs=outputs)
+
+if __name__ == "__main__":
+    demo.launch(server_name="0.0.0.0", server_port=7860)
