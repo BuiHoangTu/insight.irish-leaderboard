@@ -56,10 +56,6 @@ TEXTS = {
         "rank_explanation": (
             "**Rank** is based on the **Average (Mean)** across all benchmark score columns shown in the table."
         ),
-        "table_hint": (
-            "Use the controls on the left to sort safely. Built-in column header arrow sorting has been disabled "
-            "to avoid the disappearing, freezing, and scrolling glitches reported during browser testing."
-        ),
         "methodology_title": "Irish LLM Benchmark Methodology",
         "methodology_body": f"""
 This leaderboard benchmarks large language models on Irish-focused tasks. Irish, a language classified by UNESCO as definitely endangered, risks being left behind in the era of Generative AI due to the scarcity of linguistic resources. This leaderboard aims to assess and track LLM performance on the language across several dimensions.
@@ -118,10 +114,6 @@ A dedicated public submission workflow can be added later when the leaderboard g
         "irish_notice": "🇮🇪 **Sampla as Gaeilge:** Tá an clár ceannais seo á fhorbairt ag an bhfoireann taighde in Éirinn.",
         "rank_explanation": (
             "Tá an **Rang** bunaithe ar an scór **Average (Meán)** trasna na gcolún scórála go léir a thaispeántar sa tábla."
-        ),
-        "table_hint": (
-            "Úsáid na rialuithe ar chlé chun sórtáil shábháilte a dhéanamh. Tá sórtáil leis na saigheada sa cheanntásc "
-            "díchumasaithe chun fadhbanna imeachta sonraí, reoite, agus scrollaithe a sheachaint."
         ),
         "methodology_title": "Modheolaíocht Thagarmharcanna LLM na hÉireann",
         "methodology_body": f"""
@@ -458,7 +450,6 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         warning_md,
         render_table_html(filtered, safe_language),
         t["rank_explanation"],
-        t["table_hint"],
         t["irish_notice"],
         "## " + t["methodology_title"],
         t["methodology_body"],
@@ -986,7 +977,6 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                                 )
                                 table_html = gr.HTML(render_table_html(df_init, DEFAULT_LANGUAGE))
                                 rank_md = gr.Markdown(TEXTS["English"]["rank_explanation"], elem_classes=["notice-text"])
-                                hint_md = gr.Markdown(TEXTS["English"]["table_hint"], elem_classes=["notice-text"])
                                 irish_notice_md = gr.Markdown("", elem_classes=["notice-text"])
 
             with gr.Tab(TEXTS["English"]["methodology_tab"]):
@@ -1008,7 +998,6 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         warning_md,
         table_html,
         rank_md,
-        hint_md,
         irish_notice_md,
         methodology_title,
         methodology_body,
