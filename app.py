@@ -40,7 +40,7 @@ _cache = {
 # =========================
 TEXTS = {
     "English": {
-        "title": "IE Irish LLM Leaderboard",
+        "title": "Irish LLM Leaderboard",
         "subtitle": "Evaluating large language models on Irish-focused benchmarks.",
         "leaderboard_tab": "🏅 Leaderboard",
         "methodology_tab": "📘 Methodology",
@@ -105,7 +105,7 @@ A dedicated public submission workflow can be added later when the leaderboard g
         "no_data": "No data available.",
     },
     "Irish": {
-        "title": "IE Clár Ceannais LLM na hÉireann",
+        "title": "Clár Ceannais LLM na Gaeilge",
         "subtitle": "Evaluating large language models on Irish-focused benchmarks.",
         "leaderboard_tab": "🏅 Leaderboard",
         "methodology_tab": "📘 Methodology",
