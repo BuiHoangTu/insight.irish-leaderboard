@@ -172,6 +172,26 @@ def now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
+def normalize_language(value):
+    if value is None:
+        return DEFAULT_LANGUAGE
+
+    normalized = str(value).strip().lower()
+    if normalized in {"irish", "ga", "gaeilge"}:
+        return "Irish"
+    if normalized in {"english", "en"}:
+        return "English"
+    return DEFAULT_LANGUAGE
+
+
+def language_from_request(request: gr.Request | None):
+    if request is None:
+        return DEFAULT_LANGUAGE
+
+    query_params = getattr(request, "query_params", {}) or {}
+    return normalize_language(query_params.get("lang"))
+
+
 def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     df = df.loc[:, ~df.columns.astype(str).str.contains(r"^Unnamed", case=False, na=False)].copy()
     df.columns = [str(c).strip() for c in df.columns]
@@ -432,14 +452,13 @@ def render_logos_html(language):
 
 
 def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refresh=False):
-    t = TEXTS[language]
+    safe_language = normalize_language(language)
+    t = TEXTS[safe_language]
     df, updated, error = fetch_data(force=force_refresh)
 
     license_choices = get_license_choices(df)
     sort_choices = get_sort_choices(df)
-    language_choices = ["English", "Irish"]
 
-    safe_language = language if language in language_choices else DEFAULT_LANGUAGE
     safe_search = search if search is not None else ""
     safe_license = license_filter if license_filter in license_choices else ALL_SENTINEL
     safe_sort = sort_by if sort_by in sort_choices else DEFAULT_SORT
@@ -463,7 +482,7 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         gr.update(label=t["license_label"], choices=license_choices, value=safe_license),
         gr.update(label=t["sort_label"], choices=sort_choices, value=safe_sort),
         gr.update(label=t["order_label"], choices=["Ascending", "Descending"], value=safe_dir),
-        gr.update(label=t["language_label"], choices=language_choices, value=safe_language),
+        safe_language,
         gr.update(value=t["refresh_label"]),
     )
 
@@ -961,14 +980,6 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                                     label=TEXTS["English"]["order_label"]
                                 )
 
-                                language = gr.Dropdown(
-                                    choices=["English", "Irish"],
-                                    value=DEFAULT_LANGUAGE,
-                                    label=TEXTS["English"]["language_label"],
-                                    allow_custom_value=False,
-                                    interactive=True
-                                )
-
                                 refresh_btn = gr.Button(TEXTS["English"]["refresh_label"], variant="secondary")
 
                         with gr.Column(scale=1, min_width=600):
@@ -993,7 +1004,8 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
 
         logos_html = gr.HTML(render_logos_html(DEFAULT_LANGUAGE))
 
-    inputs = [language, search, license_filter, sort_by, sort_dir]
+    language_state = gr.State(DEFAULT_LANGUAGE)
+    inputs = [language_state, search, license_filter, sort_by, sort_dir]
     outputs = [
         header_html,
         stats_html,
@@ -1009,7 +1021,7 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         license_filter,
         sort_by,
         sort_dir,
-        language,
+        language_state,
         refresh_btn,
     ]
 
@@ -1023,7 +1035,7 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
             force_refresh=force
         )
 
-    for comp in [language, search, license_filter, sort_by, sort_dir]:
+    for comp in [search, license_filter, sort_by, sort_dir]:
         comp.change(fn=update_ui, inputs=inputs, outputs=outputs)
 
     refresh_btn.click(
@@ -1032,7 +1044,20 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         outputs=outputs
     )
 
-    demo.load(fn=update_ui, inputs=inputs, outputs=outputs)
+    def load_from_url(search_val, license_val, sort_by_val, sort_dir_val, request: gr.Request):
+        return refresh_all(
+            language_from_request(request),
+            search_val,
+            license_val,
+            sort_by_val,
+            sort_dir_val,
+        )
+
+    demo.load(
+        fn=load_from_url,
+        inputs=[search, license_filter, sort_by, sort_dir],
+        outputs=outputs,
+    )
 
 if __name__ == "__main__":
     demo.launch(server_name="0.0.0.0", server_port=7860)
