@@ -71,6 +71,9 @@ A multiple choice question-answering dataset on topics surrounding Ireland and i
 **Irish-BLiMP**  
 A dataset of 1,020 minimal sentence pairs spanning a taxonomy of 11 linguistic features and 102 paradigms.
 
+**Silicon in Irish**  
+Suite of 1,341 tests across 25 grammatical features - everything from basic noun pluralisation to complex verb forms, and all in-between.
+
 **IrishMultiJail (TBU)**  
 Planned benchmark focusing on multilingual safety and jailbreak robustness for Irish / Irish-context prompts.
 
@@ -131,6 +134,9 @@ A multiple choice question-answering dataset on topics surrounding Ireland and i
 
 **Irish-BLiMP**  
 A dataset of 1,020 minimal sentence pairs spanning a taxonomy of 11 linguistic features and 102 paradigms.
+
+**Silicon in Irish**  
+Sraith de 1,341 tástáil thar 25 gné ghramadaí — gach rud ó iolrú bunúsach ainmfhocal go foirmeacha casta briathra, agus gach rud idir eatarthu.
 
 **IrishMultiJail (TBU)**  
 Planned benchmark focusing on multilingual safety and jailbreak robustness for Irish / Irish-context prompts.
