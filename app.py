@@ -54,9 +54,7 @@ TEXTS = {
         "refresh_label": "Manual Refresh",
         "irish_notice": "",
         "rank_explanation": (
-            "**Rank** is based on the **Aggregate** score. "
-            "**Aggregate** is the mean across all benchmark score columns shown in the table. "
-            "**Average** is currently treated as the same value as **Aggregate**."
+            "**Rank** is based on the **Average (Mean)** across all benchmark score columns shown in the table."
         ),
         "table_hint": (
             "Use the controls on the left to sort safely. Built-in column header arrow sorting has been disabled "
@@ -85,7 +83,7 @@ Planned benchmark focusing on Irish language and Ireland-relevant capabilities a
 
 ### Aggregation
 
-Scores across the benchmarks are aggregated into an overall ranking.
+Scores across the benchmarks are aggregated into an overall ranking **Average**.
 """,
         "submit_title": "Submit",
         "submit_body": f"""
@@ -119,9 +117,7 @@ A dedicated public submission workflow can be added later when the leaderboard g
         "refresh_label": "Athnuaigh de láimh",
         "irish_notice": "🇮🇪 **Sampla as Gaeilge:** Tá an clár ceannais seo á fhorbairt ag an bhfoireann taighde in Éirinn.",
         "rank_explanation": (
-            "Tá an **Rang** bunaithe ar an scór **Aggregate**. "
-            "Is é **Aggregate** an meán trasna na gcolún scórála sa tábla. "
-            "Faoi láthair, caitear le **Average** mar an luach céanna le **Aggregate**."
+            "Tá an **Rang** bunaithe ar an scór **Average (Meán)** trasna na gcolún scórála go léir a thaispeántar sa tábla."
         ),
         "table_hint": (
             "Úsáid na rialuithe ar chlé chun sórtáil shábháilte a dhéanamh. Tá sórtáil leis na saigheada sa cheanntásc "
@@ -152,7 +148,7 @@ Planned benchmark focusing on Irish language and Ireland-relevant capabilities a
 
 ### Aggregation
 
-Scores across the benchmarks are aggregated into an overall ranking.
+Scores across the benchmarks are aggregated into an overall ranking **Average**.
 """,
         "submit_title": "Cur isteach",
         "submit_body": f"""
@@ -258,16 +254,15 @@ def fetch_data(force=False):
         benchmark_cols = identify_benchmark_columns(df)
 
         if benchmark_cols:
-            df["Aggregate"] = numeric_view[benchmark_cols].mean(axis=1).round(2)
+            df["Average"] = numeric_view[benchmark_cols].mean(axis=1).round(2)
         else:
-            df["Aggregate"] = pd.NA
+            df["Average"] = pd.NA
 
-        df["Average"] = df["Aggregate"]
 
-        agg_num = pd.to_numeric(df["Aggregate"], errors="coerce")
-        df["Rank"] = agg_num.rank(method="min", ascending=False).astype("Int64")
+        avg_num = pd.to_numeric(df["Average"], errors="coerce")
+        df["Rank"] = avg_num.rank(method="min", ascending=False).astype("Int64")
 
-        preferred_front = ["Rank", "License", "Licence", "Model", "Model Name", "Aggregate", "Average"]
+        preferred_front = ["Rank", "License", "Licence", "Model", "Model Name", "Average"]
         ordered = [c for c in preferred_front if c in df.columns]
         ordered += [c for c in df.columns if c not in ordered]
         df = df[ordered]
