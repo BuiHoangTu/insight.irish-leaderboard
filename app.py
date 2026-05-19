@@ -52,7 +52,6 @@ TEXTS = {
         "order_label": "Sort direction",
         "language_label": "Language / Teanga",
         "refresh_label": "Manual Refresh",
-        "irish_notice": "",
         "rank_explanation": (
             "**Rank** is based on the **Average (Mean)** across all benchmark score columns shown in the table."
         ),
@@ -114,7 +113,6 @@ A dedicated public submission workflow can be added later when the leaderboard g
         "order_label": "Treo sórtála",
         "language_label": "Language / Teanga",
         "refresh_label": "Athnuaigh de láimh",
-        "irish_notice": "🇮🇪 **Sampla as Gaeilge:** Tá an clár ceannais seo á fhorbairt ag an bhfoireann taighde in Éirinn.",
         "rank_explanation": (
             "Tá an **Rang** bunaithe ar an scór **Average (Meán)** trasna na gcolún scórála go léir a thaispeántar sa tábla."
         ),
@@ -456,7 +454,6 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         warning_md,
         render_table_html(filtered, safe_language),
         t["rank_explanation"],
-        t["irish_notice"],
         "## " + t["methodology_title"],
         t["methodology_body"],
         "## " + t["submit_title"],
@@ -983,7 +980,6 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                                 )
                                 table_html = gr.HTML(render_table_html(df_init, DEFAULT_LANGUAGE))
                                 rank_md = gr.Markdown(TEXTS["English"]["rank_explanation"], elem_classes=["notice-text"])
-                                irish_notice_md = gr.Markdown("", elem_classes=["notice-text"])
 
             with gr.Tab(TEXTS["English"]["methodology_tab"]):
                 with gr.Group(elem_classes=["light-card"]):
@@ -1004,7 +1000,6 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         warning_md,
         table_html,
         rank_md,
-        irish_notice_md,
         methodology_title,
         methodology_body,
         submit_title,
