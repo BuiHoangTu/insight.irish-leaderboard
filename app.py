@@ -100,7 +100,7 @@ A dedicated public submission workflow can be added later when the leaderboard g
         "attribution": "Logos shown for attribution and partnership acknowledgement.",
         "no_data": "No data available.",
     },
-    "Irish": {
+    "Gaeilge": {
         "title": "Clár Ceannais LLM na Gaeilge",
         "subtitle": "Evaluating large language models on Irish-focused benchmarks.",
         "leaderboard_tab": "🏅 Leaderboard",
@@ -178,7 +178,7 @@ def normalize_language(value):
 
     normalized = str(value).strip().lower()
     if normalized in {"irish", "ga", "gaeilge"}:
-        return "Irish"
+        return "Gaeilge"
     if normalized in {"english", "en"}:
         return "English"
     return DEFAULT_LANGUAGE
@@ -478,11 +478,11 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         "## " + t["submit_title"],
         t["submit_body"],
         render_logos_html(safe_language),
+        gr.update(label=t["language_label"], choices=list(TEXTS.keys()), value=safe_language),
         gr.update(label=t["search_label"], placeholder=t["search_placeholder"], value=safe_search),
         gr.update(label=t["license_label"], choices=license_choices, value=safe_license),
         gr.update(label=t["sort_label"], choices=sort_choices, value=safe_sort),
         gr.update(label=t["order_label"], choices=["Ascending", "Descending"], value=safe_dir),
-        safe_language,
         gr.update(value=t["refresh_label"]),
     )
 
@@ -603,6 +603,22 @@ form {
     margin: 0 auto !important;
     padding: 10px 16px 28px 16px !important;
     background: #ffffff !important;
+}
+
+.language-bar {
+    justify-content: flex-end !important;
+    align-items: flex-start !important;
+    margin-bottom: 8px !important;
+}
+
+.language-control-shell {
+    flex: 0 0 220px !important;
+    max-width: 220px !important;
+    margin-left: auto !important;
+}
+
+.language-control {
+    width: 100% !important;
 }
 
 .hero {
@@ -935,6 +951,12 @@ button.primary:hover,
         min-width: 100% !important;
         max-width: 100% !important;
     }
+
+    .language-control-shell {
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+    }
 }
 """
 
@@ -943,6 +965,18 @@ button.primary:hover,
 # =========================
 with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
     with gr.Column(elem_classes=["main-shell"]):
+        with gr.Row(elem_classes=["language-bar"]):
+            with gr.Column(scale=0, min_width=190, elem_classes=["language-control-shell"]):
+                language_dropdown = gr.Dropdown(
+                    choices=list(TEXTS.keys()),
+                    value=DEFAULT_LANGUAGE,
+                    label=TEXTS["English"]["language_label"],
+                    allow_custom_value=False,
+                    filterable=False,
+                    interactive=True,
+                    elem_classes=["language-control"],
+                )
+
         header_html = gr.HTML(render_header_html(DEFAULT_LANGUAGE))
 
         with gr.Tabs():
@@ -1004,8 +1038,7 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
 
         logos_html = gr.HTML(render_logos_html(DEFAULT_LANGUAGE))
 
-    language_state = gr.State(DEFAULT_LANGUAGE)
-    inputs = [language_state, search, license_filter, sort_by, sort_dir]
+    inputs = [language_dropdown, search, license_filter, sort_by, sort_dir]
     outputs = [
         header_html,
         stats_html,
@@ -1017,11 +1050,11 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         submit_title,
         submit_body,
         logos_html,
+        language_dropdown,
         search,
         license_filter,
         sort_by,
         sort_dir,
-        language_state,
         refresh_btn,
     ]
 
@@ -1034,6 +1067,19 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
             sort_dir_val,
             force_refresh=force
         )
+
+    sync_language_url_js = """
+    (language, search, licenseFilter, sortBy, sortDir) => {
+        const url = new URL(window.location.href);
+        const normalized = String(language || "").trim().toLowerCase();
+        const langParam = normalized === "gaeilge" ? "gaeilge" : "english";
+        url.searchParams.set("lang", langParam);
+        window.history.replaceState(null, "", url);
+        return [language, search, licenseFilter, sortBy, sortDir];
+    }
+    """
+
+    language_dropdown.change(fn=update_ui, inputs=inputs, outputs=outputs, js=sync_language_url_js)
 
     for comp in [search, license_filter, sort_by, sort_dir]:
         comp.change(fn=update_ui, inputs=inputs, outputs=outputs)
@@ -1057,6 +1103,20 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         fn=load_from_url,
         inputs=[search, license_filter, sort_by, sort_dir],
         outputs=outputs,
+        js="""
+        (search, licenseFilter, sortBy, sortDir) => {
+            const url = new URL(window.location.href);
+            const current = String(url.searchParams.get("lang") || "").trim().toLowerCase();
+            if (["irish", "ga", "gaeilge"].includes(current)) {
+                url.searchParams.set("lang", "gaeilge");
+                window.history.replaceState(null, "", url);
+            } else if (["english", "en"].includes(current)) {
+                url.searchParams.set("lang", "english");
+                window.history.replaceState(null, "", url);
+            }
+            return [search, licenseFilter, sortBy, sortDir];
+        }
+        """,
     )
 
 if __name__ == "__main__":
