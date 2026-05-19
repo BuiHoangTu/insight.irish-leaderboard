@@ -1,4 +1,9 @@
 *.swp
+__pycache__/
 # save.{number}
 *.save
 *.save.[0-9]*
+
+## IDE
+# VS Code
+.vscode/
