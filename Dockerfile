@@ -9,4 +9,4 @@ COPY app.py .
 
 EXPOSE 7860
 
-CMD ["python", "app.py"]
+ENTRYPOINT ["python", "app.py"]
