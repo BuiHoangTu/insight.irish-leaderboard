@@ -104,7 +104,7 @@ A dedicated public submission workflow can be added later when the leaderboard g
         "title": "Clár Ceannais LLM na Gaeilge",
         "subtitle": "Evaluating large language models on Irish-focused benchmarks.",
         "leaderboard_tab": "🏅 Leaderboard",
-        "methodology_tab": "📘 Methodology",
+        "methodology_tab": "📘 Modh Oibre",
         "submit_tab": "📌 Submit",
         "search_label": "Cuardaigh",
         "search_placeholder": "Cuardaigh samhail, tagarmharc, srl.",
@@ -482,6 +482,9 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         gr.update(label=t["sort_label"], choices=sort_choices, value=safe_sort),
         gr.update(label=t["order_label"], choices=["Ascending", "Descending"], value=safe_dir),
         gr.update(value=t["refresh_label"]),
+        gr.Tab(label=t["leaderboard_tab"]),
+        gr.Tab(label=t["methodology_tab"]),
+        gr.Tab(label=t["submit_tab"]),
     )
 
 
@@ -978,7 +981,7 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         header_html = gr.HTML(render_header_html(DEFAULT_LANGUAGE))
 
         with gr.Tabs():
-            with gr.Tab(TEXTS["English"]["leaderboard_tab"]):
+            with gr.Tab(TEXTS["English"]["leaderboard_tab"]) as leaderboard_tab:
                 with gr.Group(elem_classes=["content-shell"]):
                     with gr.Row(equal_height=False, elem_classes=["main-row"]):
                         with gr.Column(scale=0, min_width=300):
@@ -1024,12 +1027,12 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                                 table_html = gr.HTML(render_table_html(df_init, DEFAULT_LANGUAGE))
                                 rank_md = gr.Markdown(TEXTS["English"]["rank_explanation"], elem_classes=["notice-text"])
 
-            with gr.Tab(TEXTS["English"]["methodology_tab"]):
+            with gr.Tab(TEXTS["English"]["methodology_tab"]) as methodology_tab:
                 with gr.Group(elem_classes=["light-card"]):
                     methodology_title = gr.Markdown("## " + TEXTS["English"]["methodology_title"])
                     methodology_body = gr.Markdown(TEXTS["English"]["methodology_body"])
 
-            with gr.Tab(TEXTS["English"]["submit_tab"]):
+            with gr.Tab(TEXTS["English"]["submit_tab"]) as submit_tab:
                 with gr.Group(elem_classes=["light-card"]):
                     submit_title = gr.Markdown("## " + TEXTS["English"]["submit_title"])
                     submit_body = gr.Markdown(TEXTS["English"]["submit_body"])
@@ -1054,6 +1057,9 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         sort_by,
         sort_dir,
         refresh_btn,
+        leaderboard_tab,
+        methodology_tab,
+        submit_tab,
     ]
 
     def update_ui(language_val, search_val, license_val, sort_by_val, sort_dir_val, force=False):
