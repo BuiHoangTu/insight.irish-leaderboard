@@ -1083,6 +1083,21 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
     }
     """
 
+    canonicalize_language_url_js = """
+    (search, licenseFilter, sortBy, sortDir) => {
+        const url = new URL(window.location.href);
+        const current = String(url.searchParams.get("lang") || "").trim().toLowerCase();
+        if (["irish", "ga", "gaeilge"].includes(current)) {
+            url.searchParams.set("lang", "gaeilge");
+            window.history.replaceState(null, "", url);
+        } else if (["english", "en"].includes(current)) {
+            url.searchParams.set("lang", "english");
+            window.history.replaceState(null, "", url);
+        }
+        return [search, licenseFilter, sortBy, sortDir];
+    }
+    """
+
     language_dropdown.change(fn=update_ui, inputs=inputs, outputs=outputs, js=sync_language_url_js)
 
     for comp in [search, license_filter, sort_by, sort_dir]:
@@ -1107,20 +1122,7 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         fn=load_from_url,
         inputs=[search, license_filter, sort_by, sort_dir],
         outputs=outputs,
-        js="""
-        (search, licenseFilter, sortBy, sortDir) => {
-            const url = new URL(window.location.href);
-            const current = String(url.searchParams.get("lang") || "").trim().toLowerCase();
-            if (["irish", "ga", "gaeilge"].includes(current)) {
-                url.searchParams.set("lang", "gaeilge");
-                window.history.replaceState(null, "", url);
-            } else if (["english", "en"].includes(current)) {
-                url.searchParams.set("lang", "english");
-                window.history.replaceState(null, "", url);
-            }
-            return [search, licenseFilter, sortBy, sortDir];
-        }
-        """,
+        js=canonicalize_language_url_js,
     )
 
 if __name__ == "__main__":
