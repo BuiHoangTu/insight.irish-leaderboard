@@ -556,27 +556,6 @@ form {
     color: #111827 !important;
 }
 
-.sidebar-card,
-.sidebar-card > div,
-.sidebar-card > div > div,
-.sidebar-card .gr-block,
-.sidebar-card .gr-box,
-.sidebar-card .gr-panel,
-.sidebar-card .gr-group,
-.sidebar-card .gr-form,
-.sidebar-card .gr-column,
-.sidebar-card .gr-row,
-.sidebar-card .wrap,
-.sidebar-card .container,
-.sidebar-card [data-testid],
-.sidebar-card fieldset,
-.sidebar-card label,
-.sidebar-card span {
-    background: #ffffff !important;
-    color: #111827 !important;
-    background-image: none !important;
-}
-
 .table-card,
 .table-card > div,
 .table-card > div > div,
@@ -673,12 +652,6 @@ form {
     margin: 0 !important;
 }
 
-.main-row {
-    align-items: flex-start !important;
-    gap: 12px !important;
-}
-
-.sidebar-card,
 .table-card,
 .light-card {
     background: #ffffff !important;
@@ -687,13 +660,29 @@ form {
     padding: 12px !important;
 }
 
-.sidebar-card {
-    min-width: 300px !important;
-    max-width: 300px !important;
-}
-
 .table-card {
     min-height: 100% !important;
+}
+
+.filter-toolbar {
+    align-items: flex-end !important;
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+    padding-bottom: 12px !important;
+    border-bottom: 1px solid #d9e7dd !important;
+}
+
+.filter-toolbar .gr-form {
+    gap: 10px !important;
+}
+
+.refresh-control {
+    align-self: flex-end !important;
+}
+
+.refresh-control button {
+    min-height: 42px !important;
+    width: 100% !important;
 }
 
 .tab-nav {
@@ -837,9 +826,9 @@ button.primary:hover,
 
 .stats-grid {
     display: grid !important;
-    grid-template-columns: 1fr !important;
-    row-gap: 4px !important;
-    margin-bottom: 8px !important;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+    gap: 6px 14px !important;
+    margin-bottom: 10px !important;
     font-size: 13px !important;
     line-height: 1.45 !important;
     color: #111827 !important;
@@ -956,9 +945,8 @@ button.primary:hover,
 }
 
 @media (max-width: 900px) {
-    .sidebar-card {
-        min-width: 100% !important;
-        max-width: 100% !important;
+    .filter-toolbar {
+        align-items: stretch !important;
     }
 
     .language-control-shell {
@@ -994,9 +982,9 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
         with gr.Tabs():
             with gr.Tab(TEXTS["English"]["leaderboard_tab"]) as leaderboard_tab:
                 with gr.Group(elem_classes=["content-shell"]):
-                    with gr.Row(equal_height=False, elem_classes=["main-row"]):
-                        with gr.Column(scale=0, min_width=300):
-                            with gr.Group(elem_classes=["sidebar-card"]):
+                    with gr.Group(elem_classes=["table-card"]):
+                        with gr.Row(equal_height=False, elem_classes=["filter-toolbar"]):
+                            with gr.Column(scale=3, min_width=240):
                                 search = gr.Textbox(
                                     label=TEXTS["English"]["search_label"],
                                     placeholder=TEXTS["English"]["search_placeholder"],
@@ -1004,6 +992,7 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                                     lines=1
                                 )
 
+                            with gr.Column(scale=1, min_width=150):
                                 license_filter = gr.Dropdown(
                                     choices=license_choices_init,
                                     value=ALL_SENTINEL,
@@ -1012,6 +1001,7 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                                     interactive=True
                                 )
 
+                            with gr.Column(scale=1, min_width=150):
                                 sort_by = gr.Dropdown(
                                     choices=sort_choices_init,
                                     value=DEFAULT_SORT,
@@ -1020,23 +1010,23 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                                     interactive=True
                                 )
 
+                            with gr.Column(scale=1, min_width=190):
                                 sort_dir = gr.Radio(
                                     choices=["Ascending", "Descending"],
                                     value=DEFAULT_DIRECTION,
                                     label=TEXTS["English"]["order_label"]
                                 )
 
+                            with gr.Column(scale=0, min_width=150, elem_classes=["refresh-control"]):
                                 refresh_btn = gr.Button(TEXTS["English"]["refresh_label"], variant="secondary")
 
-                        with gr.Column(scale=1, min_width=600):
-                            with gr.Group(elem_classes=["table-card"]):
-                                stats_html = gr.HTML(render_stats_html(DEFAULT_LANGUAGE, df_init, updated_init))
-                                warning_md = gr.Markdown(
-                                    "" if not error_init else f"⚠️ **Warning:** {error_init}",
-                                    elem_id="warning-box"
-                                )
-                                table_html = gr.HTML(render_table_html(df_init, DEFAULT_LANGUAGE))
-                                rank_md = gr.Markdown(TEXTS["English"]["rank_explanation"], elem_classes=["notice-text"])
+                        stats_html = gr.HTML(render_stats_html(DEFAULT_LANGUAGE, df_init, updated_init))
+                        warning_md = gr.Markdown(
+                            "" if not error_init else f"⚠️ **Warning:** {error_init}",
+                            elem_id="warning-box"
+                        )
+                        table_html = gr.HTML(render_table_html(df_init, DEFAULT_LANGUAGE))
+                        rank_md = gr.Markdown(TEXTS["English"]["rank_explanation"], elem_classes=["notice-text"])
 
             with gr.Tab(TEXTS["English"]["methodology_tab"]) as methodology_tab:
                 with gr.Group(elem_classes=["light-card"]):
