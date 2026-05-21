@@ -412,10 +412,9 @@ def render_table_html(df, language):
 def render_header_html(language):
     t = TEXTS[language]
     return f"""
-    <div class="hero">
+    <div class="hero-copy">
         <div class="hero-title">{escape(t["title"])}</div>
         <div class="hero-subtitle">{escape(t["subtitle"])}</div>
-        <div class="hero-line"></div>
     </div>
     """
 
@@ -606,28 +605,22 @@ form {
     background: #ffffff !important;
 }
 
-.language-bar {
-    justify-content: flex-end !important;
-    align-items: flex-start !important;
-    margin-bottom: 8px !important;
-}
-
-.language-control-shell {
-    flex: 0 0 220px !important;
-    max-width: 220px !important;
-    margin-left: auto !important;
-}
-
-.language-control {
-    width: 100% !important;
-}
-
 .hero {
     background: #ffffff !important;
     border: 1px solid #d9e7dd !important;
     border-radius: 14px !important;
     padding: 18px 18px 14px 18px !important;
     margin-bottom: 16px !important;
+}
+
+.hero-top {
+    align-items: flex-start !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+}
+
+.hero-copy {
+    min-width: 0 !important;
 }
 
 .hero-title {
@@ -640,7 +633,7 @@ form {
 .hero-subtitle {
     font-size: 13px !important;
     color: #4b5563 !important;
-    margin-bottom: 12px !important;
+    margin-bottom: 0 !important;
 }
 
 .hero-line {
@@ -656,6 +649,21 @@ form {
         #ff883e 100%
     ) !important;
     border: 1px solid #e8eee9 !important;
+}
+
+.language-control-shell {
+    flex: 0 0 175px !important;
+    max-width: 175px !important;
+    margin-left: auto !important;
+}
+
+.language-control-shell label,
+.language-control-shell .block-label {
+    display: none !important;
+}
+
+.language-control {
+    width: 100% !important;
 }
 
 .content-shell {
@@ -957,6 +965,7 @@ button.primary:hover,
         flex: 1 1 100% !important;
         min-width: 100% !important;
         max-width: 100% !important;
+        margin-left: 0 !important;
     }
 }
 """
@@ -966,19 +975,21 @@ button.primary:hover,
 # =========================
 with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
     with gr.Column(elem_classes=["main-shell"]):
-        with gr.Row(elem_classes=["language-bar"]):
-            with gr.Column(scale=0, min_width=190, elem_classes=["language-control-shell"]):
-                language_dropdown = gr.Dropdown(
-                    choices=list(TEXTS.keys()),
-                    value=DEFAULT_LANGUAGE,
-                    label=TEXTS["English"]["language_label"],
-                    allow_custom_value=False,
-                    filterable=False,
-                    interactive=True,
-                    elem_classes=["language-control"],
-                )
-
-        header_html = gr.HTML(render_header_html(DEFAULT_LANGUAGE))
+        with gr.Group(elem_classes=["hero"]):
+            with gr.Row(equal_height=False, elem_classes=["hero-top"]):
+                with gr.Column(scale=1, min_width=320):
+                    header_html = gr.HTML(render_header_html(DEFAULT_LANGUAGE))
+                with gr.Column(scale=0, min_width=175, elem_classes=["language-control-shell"]):
+                    language_dropdown = gr.Dropdown(
+                        choices=list(TEXTS.keys()),
+                        value=DEFAULT_LANGUAGE,
+                        label=TEXTS["English"]["language_label"],
+                        allow_custom_value=False,
+                        filterable=False,
+                        interactive=True,
+                        elem_classes=["language-control"],
+                    )
+            gr.HTML('<div class="hero-line"></div>')
 
         with gr.Tabs():
             with gr.Tab(TEXTS["English"]["leaderboard_tab"]) as leaderboard_tab:
