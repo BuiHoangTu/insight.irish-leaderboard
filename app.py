@@ -479,7 +479,7 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         gr.update(label=t["search_label"], placeholder=t["search_placeholder"], value=safe_search),
         gr.update(label=t["license_label"], choices=license_choices, value=safe_license),
         gr.update(label=t["sort_label"], choices=sort_choices, value=safe_sort),
-        gr.update(label=t["order_label"], choices=["Ascending", "Descending"], value=safe_dir),
+        gr.update(label=None, choices=["Ascending", "Descending"], value=safe_dir),
         gr.update(value=t["refresh_label"]),
         gr.Tab(label=t["leaderboard_tab"]),
         gr.Tab(label=t["methodology_tab"]),
@@ -1023,7 +1023,7 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                                 sort_dir = gr.Radio(
                                     choices=["Ascending", "Descending"],
                                     value=DEFAULT_DIRECTION,
-                                    label=TEXTS["English"]["order_label"]
+                                    label=""
                                 )
 
                             with gr.Column(scale=0, min_width=150, elem_classes=["refresh-control"]):
