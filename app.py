@@ -783,13 +783,22 @@ fieldset label {
     color: #14532d !important;
 }
 
+input[type="radio"] {
+    appearance: auto !important;
+    -webkit-appearance: radio !important;
+    accent-color: #169b62 !important;
+    border-radius: 50% !important;
+}
+
 fieldset label:hover {
     background: #f5fbf7 !important;
 }
 
-fieldset label:has(input:checked) {
-    background: #eff8f2 !important;
-    border-color: #b8d9c1 !important;
+fieldset label:has(input:checked),
+fieldset label:has(input:checked) span {
+    background: #ffffff !important;
+    border-color: #cfe1d4 !important;
+    color: #14532d !important;
 }
 
 button,
