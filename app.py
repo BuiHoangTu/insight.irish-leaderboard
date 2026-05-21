@@ -595,7 +595,7 @@ form {
 .hero-top {
     align-items: flex-start !important;
     gap: 12px !important;
-    margin-bottom: 12px !important;
+    margin-bottom: 0 !important;
 }
 
 .hero-copy {
@@ -613,21 +613,6 @@ form {
     font-size: 13px !important;
     color: #4b5563 !important;
     margin-bottom: 0 !important;
-}
-
-.hero-line {
-    height: 4px !important;
-    border-radius: 999px !important;
-    background: linear-gradient(
-        90deg,
-        #169b62 0%,
-        #169b62 33.333%,
-        #ffffff 33.333%,
-        #ffffff 66.666%,
-        #ff883e 66.666%,
-        #ff883e 100%
-    ) !important;
-    border: 1px solid #e8eee9 !important;
 }
 
 .language-control-shell {
@@ -986,7 +971,6 @@ with gr.Blocks(theme=gr.themes.Default(), css=CUSTOM_CSS) as demo:
                         interactive=True,
                         elem_classes=["language-control"],
                     )
-            gr.HTML('<div class="hero-line"></div>')
 
         with gr.Tabs():
             with gr.Tab(TEXTS["English"]["leaderboard_tab"]) as leaderboard_tab:
