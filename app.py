@@ -143,9 +143,9 @@ Planned benchmark focusing on Irish language and Ireland-relevant capabilities a
 
 Scores across the benchmarks are aggregated into an overall ranking **Average**.
 """,
-        "submit_title": "Cur isteach",
+        "submit_title": "Aignigh",
         "submit_body": f"""
-To submit a model, report an issue, or contact the research team, please email:
+Chun samhail a aighniú, nó fadhb a thuairisciú, nó teagmháil a dhéanamh leis an bhfoireann taighde, seol ríomhphost le do thoil chuig:
 
 **[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})**
 
