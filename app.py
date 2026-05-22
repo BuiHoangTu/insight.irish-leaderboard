@@ -102,7 +102,7 @@ A dedicated public submission workflow can be added later when the leaderboard g
     },
     "Gaeilge": {
         "title": "Clár Ceannais LLM na Gaeilge",
-        "subtitle": "Evaluating large language models on Irish-focused benchmarks.",
+        "subtitle": "Ag meastóireacht ar múnlaí móra teanga le tagarmharcanna atá dírithe ar an nGaeilge.",
         "leaderboard_tab": "🏅 Clár Ceannais",
         "methodology_tab": "📘 Modh Oibre",
         "submit_tab": "📌 Aighnigh",
