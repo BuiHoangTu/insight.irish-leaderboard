@@ -116,7 +116,7 @@ A dedicated public submission workflow can be added later when the leaderboard g
         "rank_explanation": (
             "Tá an **Rang** bunaithe ar an scór **Average (Meán)** trasna na gcolún scórála go léir a thaispeántar sa tábla."
         ),
-        "methodology_title": "Modheolaíocht Thagarmharcanna LLM na hÉireann",
+        "methodology_title": "Modheolaíocht Thagarmharcanna LLM na Gaeilge",
         "methodology_body": f"""
 This leaderboard benchmarks large language models on Irish-focused tasks. Irish, a language classified by UNESCO as definitely endangered, risks being left behind in the era of Generative AI due to the scarcity of linguistic resources. This leaderboard aims to assess and track LLM performance on the language across several dimensions.
 
