@@ -89,7 +89,6 @@ If you would like to submit a model, report an issue, or contact the research te
 
 **[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})**
 
-A dedicated public submission workflow can be added later when the leaderboard goes live.
 """,
         "total_models": "Total Models",
         "open_models": "Open Models",
@@ -150,7 +149,6 @@ To submit a model, report an issue, or contact the research team, please email:
 
 **[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})**
 
-Is féidir sreabhadh poiblí cur isteach a chur leis níos déanaí nuair a bheidh an clár ceannais beo go hoifigiúil.
 """,
         "total_models": "Líon Samhlacha",
         "open_models": "Samhlacha Oscailte",
