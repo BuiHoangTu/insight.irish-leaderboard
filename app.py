@@ -103,9 +103,9 @@ A dedicated public submission workflow can be added later when the leaderboard g
     "Gaeilge": {
         "title": "Clár Ceannais LLM na Gaeilge",
         "subtitle": "Evaluating large language models on Irish-focused benchmarks.",
-        "leaderboard_tab": "🏅 Leaderboard",
+        "leaderboard_tab": "🏅 Clár Ceannais",
         "methodology_tab": "📘 Modh Oibre",
-        "submit_tab": "📌 Submit",
+        "submit_tab": "📌 Aighnigh",
         "search_label": "Cuardaigh",
         "search_placeholder": "Cuardaigh samhail, tagarmharc, srl.",
         "license_label": "Ceadúnas",
