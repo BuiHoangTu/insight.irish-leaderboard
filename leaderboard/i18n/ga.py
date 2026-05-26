@@ -19,31 +19,31 @@ TEXT = {
     ),
     "methodology_title": "Modheolaíocht Thagarmharcanna LLM na Gaeilge",
     "methodology_body": """
-This leaderboard benchmarks large language models on Irish-focused tasks. Irish, a language classified by UNESCO as definitely endangered, risks being left behind in the era of Generative AI due to the scarcity of linguistic resources. This leaderboard aims to assess and track LLM performance on the language across several dimensions.
+Déanann an clár ceannais seo tagarmharcáil ar shamhlacha móra teanga (LLManna) i dtascanna a dhíríonn ar an nGaeilge. Tá an Ghaeilge, atá aicmithe ag UNESCO mar theanga atá cinnte i mbaol, i gcontúirt bheith fágaithe ar gcúl i ré na hIntleachta Saorga Gineadaí de bharr ghanntanas na n-acmhainní teangeolaíocha. Tá sé mar aidhm ag an gclár ceannais seo feidhmíocht na LLManna sa teanga a mheas agus a rianú thar mórán gnéithe.
 
-### Benchmarks
+### Tagarmharcanna
 
 **IRLBench**  
-Sourced from the 2024 Irish Leaving Certificate. The dataset spans 12 representative subjects and evaluates long-form generation and reasoning capabilities, providing a comprehensive assessment of both answer correctness and language fidelity.
+Faighte ó Ardteistiméireacht na hÉireann 2024. Clúdaíonn an tacar sonraí 12 ábhar ionadaíocha agus déanann sé measúnú ar chumas giniúna fadfhoirme agus ar chumas réasúnaíochta, agus tugann sé measúnú cuimsitheach araon ar chruinneas na bhfreagraí agus ar dhílseacht teanga.
 
 **IrishQA**  
-A multiple choice question-answering dataset on topics surrounding Ireland and its cultural nuances. The dataset has a total of 400 question-answer pairs. Each pair is accompanied by a paragraph containing the contextual information necessary to answer the question.
+Tacar sonraí freagartha ceisteanna ilrogha ar thopaicí a bhaineann le hÉirinn agus lena saintréithe cultúrtha — le 400 péire ceist-fhreagra san iomlán. Gabhann alt le gach péire ina bhfuil an t-eolas comhthéacsach is gá chun an cheist a fhreagairt.
 
 **Irish-BLiMP**  
-A dataset of 1,020 minimal sentence pairs spanning a taxonomy of 11 linguistic features and 102 paradigms.
+Tacar sonraí ina bhfuil 1,020 péire íosta abairtí, ag clúdach tacsanomaíochta de 11 ghné theangeolaíoch agus 102 paraidím.
 
 **Silicon in Irish**  
 Sraith de 1,341 tástáil thar 25 gné ghramadaí — gach rud ó iolrú bunúsach ainmfhocal go foirmeacha casta briathra, agus gach rud idir eatarthu.
 
 **IrishMultiJail (TBU)**  
-Planned benchmark focusing on multilingual safety and jailbreak robustness for Irish / Irish-context prompts.
+Tagarmharc beartaithe a dhíreoidh ar shábháilteacht ilteangach agus ar dhúshlántacht in aghaidh briseadh príosúin (jailbreak) i gcás leideanna i nGaeilge nó i gcomhthéacs Éireannach.
 
 **Irish GDPval (TBU)**  
-Planned benchmark focusing on Irish language and Ireland-relevant capabilities aligned with GDPval-style evaluation.
+Tagarmharc beartaithe a dhíreoidh ar an nGaeilge agus ar chumais a bhaineann le hÉirinn, de chineál GDPval.
 
-### Aggregation
+### Comhiomlánú
 
-Scores across the benchmarks are aggregated into an overall ranking **Average**.
+Comhiomlánaítear na scóir ó na tagarmharcanna i rangú foriomlán, **Meán**.
 """,
     "submit_title": "Aignigh",
     "submit_body": f"""
