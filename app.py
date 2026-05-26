@@ -183,6 +183,8 @@ GAEILGE_LICENSE_VALUES = {
 def now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
+def str_rm_newlines(s):
+    return str(s).replace("\n", " ").replace("\r", " ").strip()
 
 def normalize_language(value):
     if value is None:
@@ -206,7 +208,7 @@ def language_from_request(request: gr.Request | None):
 
 def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     df = df.loc[:, ~df.columns.astype(str).str.contains(r"^Unnamed", case=False, na=False)].copy()
-    df.columns = [str(c).strip() for c in df.columns]
+    df.columns = [str_rm_newlines(c) for c in df.columns]
 
     for col in df.columns:
         if df[col].dtype == object:
