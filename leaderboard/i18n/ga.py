@@ -15,7 +15,7 @@ TEXT = {
     "language_label": "Language / Teanga",
     "refresh_label": "Athnuaigh de láimh",
     "rank_explanation": (
-        "Tá an **Rang** bunaithe ar an scór **Average (Meán)** trasna na gcolún scórála go léir a thaispeántar sa tábla."
+        "Tá an **Rang** bunaithe ar an scór **Meán**,é féin bunaithe ar na scóir go léir le feiceáil sa tábla."
     ),
     "methodology_title": "Modheolaíocht Thagarmharcanna LLM na Gaeilge",
     "methodology_body": """
