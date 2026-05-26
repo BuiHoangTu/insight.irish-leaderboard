@@ -161,6 +161,22 @@ Chun samhail a aighniú, nó fadhb a thuairisciú, nó teagmháil a dhéanamh le
     },
 }
 
+GAEILGE_TABLE_HEADERS = {
+    "rank": "Ranga",
+    "model": "Samhail",
+    "model name": "Samhail",
+    "license": "Ceadúnas",
+    "licence": "Ceadúnas",
+    "average": "Meán",
+    "cost (electricity)": "Costas (leictreachas)",
+    "cost (price)": "Costas (praghas)",
+}
+
+GAEILGE_LICENSE_VALUES = {
+    "open": "Oscailte",
+    "proprietary": "Dílseánaigh",
+}
+
 # =========================
 # HELPERS
 # =========================
@@ -320,6 +336,51 @@ def get_license_choices(df: pd.DataFrame):
     return [ALL_SENTINEL] + sorted(cleaned)
 
 
+def display_table_header(col, language):
+    if language != "Gaeilge":
+        return str(col)
+    return GAEILGE_TABLE_HEADERS.get(str(col).strip().lower(), str(col))
+
+
+def display_license_value(value, language):
+    formatted = format_cell(value)
+    if language != "Gaeilge":
+        return formatted
+    return GAEILGE_LICENSE_VALUES.get(formatted.strip().lower(), formatted)
+
+
+def get_display_license_choices(license_choices, language):
+    if language != "Gaeilge":
+        return license_choices
+    return [
+        ALL_SENTINEL if choice == ALL_SENTINEL else display_license_value(choice, language)
+        for choice in license_choices
+    ]
+
+
+def license_filter_to_raw(value, license_choices):
+    if value in [None, "", ALL_SENTINEL]:
+        return ALL_SENTINEL
+
+    value_text = str(value).strip()
+    for choice in license_choices:
+        if str(choice).strip().lower() == value_text.lower():
+            return choice
+
+    reverse_translations = {
+        translated.strip().lower(): raw
+        for raw, translated in GAEILGE_LICENSE_VALUES.items()
+    }
+    raw_lookup = reverse_translations.get(value_text.lower())
+    if raw_lookup is None:
+        return ALL_SENTINEL
+
+    for choice in license_choices:
+        if str(choice).strip().lower() == raw_lookup:
+            return choice
+    return ALL_SENTINEL
+
+
 def get_sort_choices(df: pd.DataFrame):
     if df.empty:
         return [DEFAULT_SORT]
@@ -384,13 +445,19 @@ def render_table_html(df, language):
         </div>
         """
 
-    header_html = "".join(f"<th>{escape(str(col))}</th>" for col in df.columns)
+    header_html = "".join(f"<th>{escape(display_table_header(col, language))}</th>" for col in df.columns)
+    license_col = get_license_col(df)
 
     rows = []
     for _, row in df.iterrows():
         tds = []
         for col in df.columns:
-            tds.append(f"<td>{escape(format_cell(row[col]))}</td>")
+            cell_value = row[col]
+            if license_col == col:
+                cell_text = display_license_value(cell_value, language)
+            else:
+                cell_text = format_cell(cell_value)
+            tds.append(f"<td>{escape(cell_text)}</td>")
         rows.append("<tr>" + "".join(tds) + "</tr>")
 
     return f"""
@@ -452,10 +519,16 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
     df, updated, error = fetch_data(force=force_refresh)
 
     license_choices = get_license_choices(df)
+    display_license_choices = get_display_license_choices(license_choices, safe_language)
     sort_choices = get_sort_choices(df)
 
     safe_search = search if search is not None else ""
-    safe_license = license_filter if license_filter in license_choices else ALL_SENTINEL
+    safe_license = license_filter_to_raw(license_filter, license_choices)
+    safe_display_license = (
+        ALL_SENTINEL
+        if safe_license == ALL_SENTINEL
+        else display_license_value(safe_license, safe_language)
+    )
     safe_sort = sort_by if sort_by in sort_choices else DEFAULT_SORT
     safe_dir = sort_dir if sort_dir in ["Ascending", "Descending"] else DEFAULT_DIRECTION
 
@@ -475,7 +548,7 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         render_logos_html(safe_language),
         gr.update(label=t["language_label"], choices=list(TEXTS.keys()), value=safe_language),
         gr.update(label=t["search_label"], placeholder=t["search_placeholder"], value=safe_search),
-        gr.update(label=t["license_label"], choices=license_choices, value=safe_license),
+        gr.update(label=t["license_label"], choices=display_license_choices, value=safe_display_license),
         gr.update(label=t["sort_label"], choices=sort_choices, value=safe_sort),
         gr.update(label=None, choices=["Ascending", "Descending"], value=safe_dir),
         gr.update(value=t["refresh_label"]),
