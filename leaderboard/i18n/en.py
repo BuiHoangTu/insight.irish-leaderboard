@@ -18,7 +18,7 @@ TEXT = {
         "**Rank** is based on the **Average (Mean)** across all benchmark score columns shown in the table."
     ),
     "methodology_title": "Irish LLM Benchmark Methodology",
-    "methodology_body": f"""
+    "methodology_body": """
 This leaderboard benchmarks large language models on Irish-focused tasks. Irish, a language classified by UNESCO as definitely endangered, risks being left behind in the era of Generative AI due to the scarcity of linguistic resources. This leaderboard aims to assess and track LLM performance on the language across several dimensions.
 
 ### Benchmarks
