@@ -7,3 +7,6 @@ __pycache__/
 ## IDE
 # VS Code
 .vscode/
+
+# local test
+test.*
