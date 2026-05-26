@@ -383,6 +383,29 @@ def license_filter_to_raw(value, license_choices):
     return ALL_SENTINEL
 
 
+def get_display_sort_choices(sort_choices, language):
+    if language != "Gaeilge":
+        return sort_choices
+    return [(display_table_header(choice, language), choice) for choice in sort_choices]
+
+
+def sort_choice_to_raw(value, sort_choices):
+    if value in [None, ""]:
+        return DEFAULT_SORT
+
+    value_text = str(value).strip()
+    for choice in sort_choices:
+        if str(choice).strip().lower() == value_text.lower():
+            return choice
+
+    for choice in sort_choices:
+        display_text = display_table_header(choice, "Gaeilge")
+        if display_text.strip().lower() == value_text.lower():
+            return choice
+
+    return DEFAULT_SORT
+
+
 def get_sort_choices(df: pd.DataFrame):
     if df.empty:
         return [DEFAULT_SORT]
@@ -523,6 +546,7 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
     license_choices = get_license_choices(df)
     display_license_choices = get_display_license_choices(license_choices, safe_language)
     sort_choices = get_sort_choices(df)
+    display_sort_choices = get_display_sort_choices(sort_choices, safe_language)
 
     safe_search = search if search is not None else ""
     safe_license = license_filter_to_raw(license_filter, license_choices)
@@ -531,7 +555,7 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         if safe_license == ALL_SENTINEL
         else display_license_value(safe_license, safe_language)
     )
-    safe_sort = sort_by if sort_by in sort_choices else DEFAULT_SORT
+    safe_sort = sort_choice_to_raw(sort_by, sort_choices)
     safe_dir = sort_dir if sort_dir in ["Ascending", "Descending"] else DEFAULT_DIRECTION
 
     filtered = apply_filters(df, safe_search, safe_license, safe_sort, safe_dir)
@@ -551,7 +575,7 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         gr.update(label=t["language_label"], choices=list(TEXTS.keys()), value=safe_language),
         gr.update(label=t["search_label"], placeholder=t["search_placeholder"], value=safe_search),
         gr.update(label=t["license_label"], choices=display_license_choices, value=safe_display_license),
-        gr.update(label=t["sort_label"], choices=sort_choices, value=safe_sort),
+        gr.update(label=t["sort_label"], choices=display_sort_choices, value=safe_sort),
         gr.update(label=None, choices=["Ascending", "Descending"], value=safe_dir),
         gr.update(value=t["refresh_label"]),
         gr.Tab(label=t["leaderboard_tab"]),
