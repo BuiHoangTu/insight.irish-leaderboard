@@ -30,6 +30,13 @@ def get_license_values(language):
     return getattr(LOCALIZATIONS[normalize_language(language)], "LICENSE_VALUES", {})
 
 
+def get_all_labels():
+    return {
+        localization.TEXT.get("all_label", "All").strip().lower()
+        for localization in LOCALIZATIONS.values()
+    }
+
+
 def get_raw_license_value(value):
     value_text = str(value).strip().lower()
     for localization in LOCALIZATIONS.values():

@@ -60,6 +60,11 @@ Chun samhail a aighniú, nó fadhb a thuairisciú, nó teagmháil a dhéanamh le
     "source_value": "Google Sheets (beo)",
     "attribution": "Taispeántar na lógónna mar admháil ar chomhpháirtíocht agus ar thacaíocht.",
     "no_data": "Níl sonraí ar fáil.",
+    "all_label": "Uile",
+    "sort_directions": {
+        "Ascending": "Ardaitheach",
+        "Descending": "Íslitheach",
+    },
 }
 
 TABLE_HEADERS = {

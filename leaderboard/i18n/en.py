@@ -60,6 +60,11 @@ If you would like to submit a model, report an issue, or contact the research te
     "source_value": "Google Sheets (live)",
     "attribution": "Logos shown for attribution and partnership acknowledgement.",
     "no_data": "No data available.",
+    "all_label": "All",
+    "sort_directions": {
+        "Ascending": "Ascending",
+        "Descending": "Descending",
+    },
 }
 
 TABLE_HEADERS = {}

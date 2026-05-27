@@ -19,6 +19,7 @@ from leaderboard.render import render_header_html, render_logos_html, render_sta
 
 
 CSS_PATH = Path(__file__).resolve().parent.parent / "static" / "custom.css"
+SORT_DIRECTIONS = ["Ascending", "Descending"]
 
 
 def load_custom_css():
@@ -33,6 +34,25 @@ def language_from_request(request: gr.Request | None):
     return normalize_language(query_params.get("lang"))
 
 
+def get_display_sort_direction_choices(language):
+    directions = get_text(language).get("sort_directions", {})
+    return [(directions.get(direction, direction), direction) for direction in SORT_DIRECTIONS]
+
+
+def sort_direction_to_raw(value):
+    if value in SORT_DIRECTIONS:
+        return value
+
+    value_text = str(value or "").strip().lower()
+    for language in LANGUAGE_CHOICES:
+        directions = get_text(language).get("sort_directions", {})
+        for raw, display in directions.items():
+            if display.strip().lower() == value_text:
+                return raw
+
+    return DEFAULT_DIRECTION
+
+
 def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refresh=False):
     safe_language = normalize_language(language)
     t = get_text(safe_language)
@@ -42,16 +62,18 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
     display_license_choices = get_display_license_choices(license_choices, safe_language)
     sort_choices = get_sort_choices(df)
     display_sort_choices = get_display_sort_choices(sort_choices, safe_language)
+    display_sort_dir_choices = get_display_sort_direction_choices(safe_language)
 
     safe_search = search if search is not None else ""
     safe_license = license_filter_to_raw(license_filter, license_choices)
+    all_label = t.get("all_label", ALL_SENTINEL)
     safe_display_license = (
-        ALL_SENTINEL
+        all_label
         if safe_license == ALL_SENTINEL
         else display_license_value(safe_license, safe_language)
     )
     safe_sort = sort_choice_to_raw(sort_by, sort_choices)
-    safe_dir = sort_dir if sort_dir in ["Ascending", "Descending"] else DEFAULT_DIRECTION
+    safe_dir = sort_direction_to_raw(sort_dir)
 
     filtered = apply_filters(df, safe_search, safe_license, safe_sort, safe_dir)
     warning_md = f"⚠️ **{t['warning']}:** {error}" if error else ""
@@ -71,7 +93,7 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         gr.update(label=t["search_label"], placeholder=t["search_placeholder"], value=safe_search),
         gr.update(label=t["license_label"], choices=display_license_choices, value=safe_display_license),
         gr.update(label=t["sort_label"], choices=display_sort_choices, value=safe_sort),
-        gr.update(label=None, choices=["Ascending", "Descending"], value=safe_dir),
+        gr.update(label=None, choices=display_sort_dir_choices, value=safe_dir),
         gr.update(value=t["refresh_label"]),
         gr.Tab(label=t["leaderboard_tab"]),
         gr.Tab(label=t["methodology_tab"]),
@@ -135,7 +157,7 @@ def build_app():
 
                                 with gr.Column(scale=1, min_width=190):
                                     sort_dir = gr.Radio(
-                                        choices=["Ascending", "Descending"],
+                                        choices=get_display_sort_direction_choices(DEFAULT_LANGUAGE),
                                         value=DEFAULT_DIRECTION,
                                         label=""
                                     )

@@ -1,7 +1,13 @@
 import pandas as pd
 
 from leaderboard.config import ALL_SENTINEL, DEFAULT_SORT
-from leaderboard.i18n import get_license_values, get_raw_license_value, get_table_headers
+from leaderboard.i18n import (
+    get_all_labels,
+    get_license_values,
+    get_raw_license_value,
+    get_table_headers,
+    get_text,
+)
 
 
 def get_license_col(df: pd.DataFrame):
@@ -44,8 +50,11 @@ def display_license_value(value, language):
 
 
 def get_display_license_choices(license_choices, language):
+    t = get_text(language)
     return [
-        ALL_SENTINEL if choice == ALL_SENTINEL else display_license_value(choice, language)
+        t.get("all_label", ALL_SENTINEL)
+        if choice == ALL_SENTINEL
+        else display_license_value(choice, language)
         for choice in license_choices
     ]
 
@@ -55,6 +64,9 @@ def license_filter_to_raw(value, license_choices):
         return ALL_SENTINEL
 
     value_text = str(value).strip()
+    if value_text.lower() in get_all_labels():
+        return ALL_SENTINEL
+
     for choice in license_choices:
         if str(choice).strip().lower() == value_text.lower():
             return choice
