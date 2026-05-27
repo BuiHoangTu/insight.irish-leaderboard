@@ -17,7 +17,7 @@ TEXT = {
     "rank_explanation": (
         "Tá an **Rang** bunaithe ar an scór **Meán**,é féin bunaithe ar na scóir go léir le feiceáil sa tábla."
     ),
-    "methodology_title": "Modheolaíocht Thagarmharcanna LLM na Gaeilge",
+    "methodology_title": "ModhOibre Chlár Ceannais LLM na Gaeilge",
     "methodology_body": """
 Déanann an clár ceannais seo tagarmharcáil ar shamhlacha móra teanga (LLManna) i dtascanna a dhíríonn ar an nGaeilge. Tá an Ghaeilge, atá aicmithe ag UNESCO mar theanga atá cinnte i mbaol, i gcontúirt bheith fágaithe ar gcúl i ré na hIntleachta Saorga Gineadaí de bharr ghanntanas na n-acmhainní teangeolaíocha. Tá sé mar aidhm ag an gclár ceannais seo feidhmíocht na LLManna sa teanga a mheas agus a rianú thar mórán gnéithe.
 
