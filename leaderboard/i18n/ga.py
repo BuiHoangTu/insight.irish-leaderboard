@@ -3,7 +3,7 @@ from leaderboard.config import CONTACT_EMAIL
 
 TEXT = {
     "title": "Clár Ceannais LLM na Gaeilge",
-    "subtitle": "Ag meastóireacht ar múnlaí móra teanga le tagarmharcanna atá dírithe ar an nGaeilge.",
+    "subtitle": "Ag déanamh meastóireacht ar mhúnlaí móra teanga (LLManna) le tagarmharcanna atá dírithe ar an nGaeilge.",
     "leaderboard_tab": "🏅 Clár Ceannais",
     "methodology_tab": "📘 Modh Oibre",
     "submit_tab": "📌 Aighnigh",
