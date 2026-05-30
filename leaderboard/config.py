@@ -1,3 +1,9 @@
+from pathlib import Path
+
+
+PROJECT_ROOT = Path.cwd()
+APP_ICON_PATH = PROJECT_ROOT / "static" / "favicon.ico"
+
 DATASET_URL = "https://docs.google.com/spreadsheets/d/1m1TI393z1Skgwa2YvAEMpR4ezZSDPbmdhhtOjCO6JD8/export?format=csv&gid=0"
 REFRESH_SECONDS = 60
 REQUEST_TIMEOUT = 10
