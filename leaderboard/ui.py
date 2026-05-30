@@ -107,7 +107,7 @@ def build_app():
     sort_choices_init = get_sort_choices(df_init)
     t = get_text(DEFAULT_LANGUAGE)
 
-    with gr.Blocks(theme=gr.themes.Default(), css=load_custom_css()) as app:
+    with gr.Blocks(theme=gr.themes.Default(), title=t["title"], css=load_custom_css()) as app:
         with gr.Column(elem_classes=["main-shell"]):
             with gr.Group(elem_classes=["hero"]):
                 with gr.Row(equal_height=False, elem_classes=["hero-top"]):
