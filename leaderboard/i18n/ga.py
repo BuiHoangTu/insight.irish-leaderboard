@@ -57,7 +57,7 @@ Chun samhail a aighniú, nó fadhb a thuairisciú, nó teagmháil a dhéanamh le
     "updated": "Nuashonraithe",
     "source": "Foinse",
     "warning": "Rabhadh",
-    "source_value": "Google Sheets (beo)",
+    "source_value": "beo",
     "attribution": "Taispeántar na lógónna mar admháil ar chomhpháirtíocht agus ar thacaíocht.",
     "no_data": "Níl sonraí ar fáil.",
     "all_label": "Uile",

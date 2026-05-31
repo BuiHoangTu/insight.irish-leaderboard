@@ -57,7 +57,7 @@ If you would like to submit a model, report an issue, or contact the research te
     "updated": "Last updated",
     "source": "Source",
     "warning": "Warning",
-    "source_value": "Google Sheets (live)",
+    "source_value": "live",
     "attribution": "Logos shown for attribution and partnership acknowledgement.",
     "no_data": "No data available.",
     "all_label": "All",
