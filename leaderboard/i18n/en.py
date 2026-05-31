@@ -65,6 +65,11 @@ If you would like to submit a model, report an issue, or contact the research te
         "Ascending": "Ascending",
         "Descending": "Descending",
     },
+    "logo_links": {
+        "udaras": "https://udaras.ie/en/",
+        "ucc": "https://www.ucc.ie/",
+        "ul": "https://www.ul.ie/",
+    },
 }
 
 TABLE_HEADERS = {}

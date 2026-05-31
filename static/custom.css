@@ -426,6 +426,11 @@ button.primary:hover,
     background: transparent !important;
 }
 
+.logos-wrap a {
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
 .logos-caption {
     text-align: center !important;
     font-size: 12px !important;

@@ -73,11 +73,18 @@ def render_stats_html(language, df, updated):
 
 def render_logos_html(language):
     t = get_text(language)
+    logo_links = t["logo_links"]
     return f"""
     <div class="logos-wrap">
-        <img src="{LOGO_UDARAS}" alt="Údarás na Gaeltachta" onerror="this.style.display='none'">
-        <img src="{LOGO_UCC}" alt="UCC" onerror="this.style.display='none'">
-        <img src="{LOGO_UL}" alt="University of Limerick" onerror="this.style.display='none'">
+        <a href="{escape(logo_links["udaras"])}" target="_blank" rel="noopener noreferrer">
+            <img src="{LOGO_UDARAS}" alt="Údarás na Gaeltachta" onerror="this.style.display='none'">
+        </a>
+        <a href="{escape(logo_links["ucc"])}" target="_blank" rel="noopener noreferrer">
+            <img src="{LOGO_UCC}" alt="UCC" onerror="this.style.display='none'">
+        </a>
+        <a href="{escape(logo_links["ul"])}" target="_blank" rel="noopener noreferrer">
+            <img src="{LOGO_UL}" alt="University of Limerick" onerror="this.style.display='none'">
+        </a>
     </div>
     <div class="logos-caption">{escape(t["attribution"])}</div>
     """

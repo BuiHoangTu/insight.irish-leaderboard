@@ -65,6 +65,11 @@ Chun samhail a aighniú, nó fadhb a thuairisciú, nó teagmháil a dhéanamh le
         "Ascending": "Ardaitheach",
         "Descending": "Íslitheach",
     },
+    "logo_links": {
+        "udaras": "https://udaras.ie/",
+        "ucc": "https://www.ucc.ie/",
+        "ul": "https://www.ul.ie/",
+    },
 }
 
 TABLE_HEADERS = {
