@@ -1,11 +1,9 @@
 import time
 from datetime import datetime, timezone
-from io import StringIO
 
 import pandas as pd
-import requests
 
-from leaderboard.config import DATASET_URL, REFRESH_SECONDS, REQUEST_TIMEOUT
+from leaderboard.config import DATASET_PATH, REFRESH_SECONDS
 
 
 _cache = {
@@ -16,8 +14,8 @@ _cache = {
 }
 
 
-def now_iso():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+def file_updated_iso(path):
+    return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
 def str_rm_newlines(s):
@@ -80,10 +78,7 @@ def fetch_data(force=False):
         return _cache["df"], _cache["last_updated"], _cache["error"]
 
     try:
-        r = requests.get(DATASET_URL, timeout=REQUEST_TIMEOUT)
-        r.raise_for_status()
-
-        df = pd.read_csv(StringIO(r.text))
+        df = pd.read_csv(DATASET_PATH)
         df = clean_dataframe(df)
 
         numeric_view = df.copy()
@@ -112,7 +107,7 @@ def fetch_data(force=False):
 
         _cache["df"] = df
         _cache["last_fetch"] = time.time()
-        _cache["last_updated"] = now_iso()
+        _cache["last_updated"] = file_updated_iso(DATASET_PATH)
         _cache["error"] = None
 
         return df, _cache["last_updated"], None
