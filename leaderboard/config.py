@@ -8,7 +8,7 @@ DATASET_URL = "https://docs.google.com/spreadsheets/d/1m1TI393z1Skgwa2YvAEMpR4ez
 REFRESH_SECONDS = 60
 REQUEST_TIMEOUT = 10
 
-CONTACT_EMAIL = "research@example.com"
+CONTACT_EMAIL = "eolas@udaras.ie"
 
 LOGO_UDARAS = "https://udaras.ie/assets/uploads/2024/07/UnaG_CMYK.png"
 LOGO_UCC = "https://aiforireland.ie/assets/ucc-BjvhBLG9.png"
