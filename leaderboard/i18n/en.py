@@ -27,7 +27,7 @@ This leaderboard benchmarks large language models on Irish-focused tasks. Irish,
 Sourced from the 2024 Irish Leaving Certificate. The dataset spans 12 representative subjects and evaluates long-form generation and reasoning capabilities, providing a comprehensive assessment of both answer correctness and language fidelity [[1]](#ref-irlbench).
 
 **IrishQA**  
-A multiple choice question-answering dataset on topics surrounding Ireland and its cultural nuances. The dataset has a total of 400 question-answer pairs. Each pair is accompanied by a paragraph containing the contextual information necessary to answer the question.
+A multiple choice question-answering dataset on topics surrounding Ireland and its cultural nuances. The dataset has a total of 400 question-answer pairs. Each pair is accompanied by a paragraph containing the contextual information necessary to answer the question [[4]](#ref-uccix).
 
 **Irish-BLiMP**  
 A dataset of 1,020 minimal sentence pairs spanning a taxonomy of 11 linguistic features and 102 paradigms [[2]](#ref-irish-blimp).
@@ -47,7 +47,7 @@ Scores across the benchmarks are aggregated into an overall ranking **Average**.
 
 ### References
 
-<a id="ref-irlbench"></a>[1] Khanh-Tung Tran, Duc-Hai Nguyen, Barry O'Sullivan, and Hoang D. Nguyen. 2026. IRLBench: A Multi-modal, Culturally Grounded, Parallel Irish-English Benchmark for Open-Ended LLM Reasoning Evaluation. In Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1 (KDD '26). Association for Computing Machinery, New York, NY, USA, 2794–2805. https://doi.org/10.1145/3770854.3785693
+<a id="ref-irlbench"></a>[1] Khanh-Tung Tran, Duc-Hai Nguyen, Barry O'Sullivan, and Hoang D. Nguyen. 2026. IRLBench: A Multi-modal, Culturally Grounded, Parallel Irish-English Benchmark for Open-Ended LLM Reasoning Evaluation. In Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1 (KDD '26). Association for Computing Machinery, New York, NY, USA, 2794–2805. https://doi.org/10.48550/arXiv.2505.13498
 
 <a id="ref-irish-blimp"></a>[2] McGiff, J., Tran, K.-T., Mulcahy, W., Luinín, D. Ó., Dalzell, J., Bhroin, R. N., Burke, A., O'Sullivan, B., Nguyen, H. D., & Nikolov, N. S. (2025). Irish-BLiMP: A Linguistic Benchmark for Evaluating Human and Language Model Performance in a Low-Resource Setting (arXiv:2510.20957). arXiv. https://doi.org/10.48550/arXiv.2510.20957
 
