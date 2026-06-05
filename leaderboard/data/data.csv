@@ -5,6 +5,6 @@ Rank,License,Model,Average,IRLBench,IrishQA,Irish-BLiMP,Silicon in irish,IrishMu
 4,Proprietary,Claude-sonnet-4.5,,52.57,34.94,65.9,64.8,,
 5,Proprietary,Gemini-2.0-flash,,46.5,83.8,,59.8,,
 6,Open,Llama-4-Scout,,39.7,70.4,47.2,26.9,,
-7,Open,Llama 2-70B,,,29.6,50.98,10.7,,
-8,Open,Llama 2-13B,,,31.5,50.69,8.2,,
+7,Open,Llama 2-70B,,75,29.6,50.98,10.7,,
+8,Open,Llama 2-13B,,0,31.5,50.69,8.2,,
 9,Proprietary,Gpt-3.5-turbo,,,22.2,,27.8,,
