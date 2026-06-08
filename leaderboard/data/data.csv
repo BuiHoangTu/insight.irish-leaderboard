@@ -8,3 +8,4 @@ Rank,License,Model,Average,IRLBench,IrishQA,Irish-BLiMP,Silicon in irish,IrishMu
 7,Open,Llama 2-70B,,75,29.6,50.98,10.7,,
 8,Open,Llama 2-13B,,0,31.5,50.69,8.2,,
 9,Proprietary,Gpt-3.5-turbo,,,22.2,,27.8,,
+10,Proprietary,Gemini-2.5-flash,,66.7,84.81,76.54,64.7,,
