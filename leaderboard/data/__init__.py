@@ -44,12 +44,38 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 
 def identify_benchmark_columns(df: pd.DataFrame):
     excluded = {
-        "rank", "aggregate", "average", "avg",
-        "model", "model name", "name", "family", "provider",
-        "organisation", "organization", "developer",
-        "license", "licence", "notes", "comment", "comments",
-        "url", "link", "model url", "hf link",
-        "parameters", "params", "size", "open?"
+        "rank",
+        "aggregate",
+        "average",
+        "avg",
+        "model",
+        "model name",
+        "name",
+        "family",
+        "provider",
+        "organisation",
+        "organization",
+        "developer",
+        "license",
+        "licence",
+        "notes",
+        "comment",
+        "comments",
+        "url",
+        "link",
+        "model url",
+        "hf link",
+        "parameters",
+        "params",
+        "size",
+        "model size",
+        "active params",
+        "active param",
+        "release date",
+        "context window",
+        "cost (input $/m)",
+        "cost (output $/m)",
+        "open?",
     }
 
     numeric_cols = []
@@ -123,7 +149,11 @@ def fetch_data(force=False):
         avg_num = pd.to_numeric(df["Average"], errors="coerce")
         df["Rank"] = rank_by_benchmark_coverage(score_counts, avg_num)
 
-        preferred_front = ["Rank", "License", "Licence", "Model", "Model Name", "Average"]
+        preferred_front = [
+            "Rank", "Model", "Model Name", "License", "Licence", "Average",
+            "Release Date", "Context Window", "Cost (Input $/M)", "Cost (Output $/M)",
+            "Model Size", "Active Param", "Active Params",
+        ]
         ordered = [c for c in preferred_front if c in df.columns]
         ordered += [c for c in df.columns if c not in ordered]
         df = df[ordered]

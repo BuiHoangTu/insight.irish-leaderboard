@@ -14,6 +14,7 @@ TEXT = {
     "order_label": "Sort direction",
     "language_label": "Language / Teanga",
     "refresh_label": "Manual Refresh",
+    "show_metadata_label": "Show model attributes",
     "rank_explanation": (
         "**Rank** is based on the **Average (Mean)** across all benchmark score columns shown in the table."
     ),

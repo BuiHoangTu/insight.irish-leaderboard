@@ -20,6 +20,14 @@ from leaderboard.render import render_header_html, render_logos_html, render_sta
 
 CSS_PATH = Path(__file__).resolve().parent.parent / "static" / "custom.css"
 SORT_DIRECTIONS = ["Ascending", "Descending"]
+METADATA_COLUMNS = [
+    "Release Date",
+    "Context Window",
+    "Cost (Input $/M)",
+    "Cost (Output $/M)",
+    "Model Size",
+    "Active Param",
+]
 
 
 def load_custom_css():
@@ -53,7 +61,13 @@ def sort_direction_to_raw(value):
     return DEFAULT_DIRECTION
 
 
-def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refresh=False):
+def apply_column_visibility(df, show_metadata):
+    if show_metadata:
+        return df
+    return df.drop(columns=[col for col in METADATA_COLUMNS if col in df.columns])
+
+
+def refresh_all(language, search, license_filter, sort_by, sort_dir, show_metadata, force_refresh=False):
     safe_language = normalize_language(language)
     t = get_text(safe_language)
     df, updated, error = fetch_data(force=force_refresh)
@@ -75,14 +89,17 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
     safe_sort = sort_choice_to_raw(sort_by, sort_choices)
     safe_dir = sort_direction_to_raw(sort_dir)
 
+    safe_show_metadata = bool(show_metadata)
+
     filtered = apply_filters(df, safe_search, safe_license, safe_sort, safe_dir)
+    display_df = apply_column_visibility(filtered, safe_show_metadata)
     warning_md = f"⚠️ **{t['warning']}:** {error}" if error else ""
 
     return (
         render_header_html(safe_language),
         render_stats_html(safe_language, filtered, updated),
         warning_md,
-        render_table_html(filtered, safe_language),
+        render_table_html(display_df, safe_language),
         t["rank_explanation"],
         "## " + t["methodology_title"],
         t["methodology_body"],
@@ -94,6 +111,7 @@ def refresh_all(language, search, license_filter, sort_by, sort_dir, force_refre
         gr.update(label=t["license_label"], choices=display_license_choices, value=safe_display_license),
         gr.update(label=t["sort_label"], choices=display_sort_choices, value=safe_sort),
         gr.update(label=None, choices=display_sort_dir_choices, value=safe_dir),
+        gr.update(label=t["show_metadata_label"], value=safe_show_metadata),
         gr.update(value=t["refresh_label"]),
         gr.Tab(label=t["leaderboard_tab"]),
         gr.Tab(label=t["methodology_tab"]),
@@ -162,6 +180,14 @@ def build_app():
                                         label=""
                                     )
 
+                                with gr.Column(scale=0, min_width=170):
+                                    show_metadata = gr.Checkbox(
+                                        label=t["show_metadata_label"],
+                                        value=False,
+                                        interactive=True,
+                                        elem_classes=["metadata-squarebox"],
+                                    )
+
                                 with gr.Column(scale=0, min_width=150, elem_classes=["refresh-control"]):
                                     refresh_btn = gr.Button(t["refresh_label"], variant="secondary")
 
@@ -170,7 +196,7 @@ def build_app():
                                 "" if not error_init else f"⚠️ **Warning:** {error_init}",
                                 elem_id="warning-box"
                             )
-                            table_html = gr.HTML(render_table_html(df_init, DEFAULT_LANGUAGE))
+                            table_html = gr.HTML(render_table_html(apply_column_visibility(df_init, False), DEFAULT_LANGUAGE))
                             rank_md = gr.Markdown(t["rank_explanation"], elem_classes=["notice-text"])
 
                 with gr.Tab(t["methodology_tab"]) as methodology_tab:
@@ -185,7 +211,7 @@ def build_app():
 
             logos_html = gr.HTML(render_logos_html(DEFAULT_LANGUAGE))
 
-        inputs = [language_dropdown, search, license_filter, sort_by, sort_dir]
+        inputs = [language_dropdown, search, license_filter, sort_by, sort_dir, show_metadata]
         outputs = [
             header_html,
             stats_html,
@@ -202,35 +228,37 @@ def build_app():
             license_filter,
             sort_by,
             sort_dir,
+            show_metadata,
             refresh_btn,
             leaderboard_tab,
             methodology_tab,
             submit_tab,
         ]
 
-        def update_ui(language_val, search_val, license_val, sort_by_val, sort_dir_val, force=False):
+        def update_ui(language_val, search_val, license_val, sort_by_val, sort_dir_val, show_metadata_val, force=False):
             return refresh_all(
                 language_val,
                 search_val,
                 license_val,
                 sort_by_val,
                 sort_dir_val,
+                show_metadata_val,
                 force_refresh=force
             )
 
         sync_language_url_js = """
-        (language, search, licenseFilter, sortBy, sortDir) => {
+        (language, search, licenseFilter, sortBy, sortDir, showMetadata) => {
             const url = new URL(window.location.href);
             const normalized = String(language || "").trim().toLowerCase();
             const langParam = normalized === "gaeilge" ? "gaeilge" : "english";
             url.searchParams.set("lang", langParam);
             window.history.replaceState(null, "", url);
-            return [language, search, licenseFilter, sortBy, sortDir];
+            return [language, search, licenseFilter, sortBy, sortDir, showMetadata];
         }
         """
 
         canonicalize_language_url_js = """
-        (search, licenseFilter, sortBy, sortDir) => {
+        (search, licenseFilter, sortBy, sortDir, showMetadata) => {
             const url = new URL(window.location.href);
             const current = String(url.searchParams.get("lang") || "").trim().toLowerCase();
             if (["irish", "ga", "gaeilge"].includes(current)) {
@@ -240,33 +268,34 @@ def build_app():
                 url.searchParams.set("lang", "english");
                 window.history.replaceState(null, "", url);
             }
-            return [search, licenseFilter, sortBy, sortDir];
+            return [search, licenseFilter, sortBy, sortDir, showMetadata];
         }
         """
 
         language_dropdown.change(fn=update_ui, inputs=inputs, outputs=outputs, js=sync_language_url_js)
 
-        for comp in [search, license_filter, sort_by, sort_dir]:
+        for comp in [search, license_filter, sort_by, sort_dir, show_metadata]:
             comp.change(fn=update_ui, inputs=inputs, outputs=outputs)
 
         refresh_btn.click(
-            fn=lambda a, b, c, d, e: update_ui(a, b, c, d, e, True),
+            fn=lambda a, b, c, d, e, f: update_ui(a, b, c, d, e, f, True),
             inputs=inputs,
             outputs=outputs
         )
 
-        def load_from_url(search_val, license_val, sort_by_val, sort_dir_val, request: gr.Request):
+        def load_from_url(search_val, license_val, sort_by_val, sort_dir_val, show_metadata_val, request: gr.Request):
             return refresh_all(
                 language_from_request(request),
                 search_val,
                 license_val,
                 sort_by_val,
                 sort_dir_val,
+                show_metadata_val,
             )
 
         app.load(
             fn=load_from_url,
-            inputs=[search, license_filter, sort_by, sort_dir],
+            inputs=[search, license_filter, sort_by, sort_dir, show_metadata],
             outputs=outputs,
             js=canonicalize_language_url_js,
         )

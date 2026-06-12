@@ -14,6 +14,7 @@ TEXT = {
     "order_label": "Treo sórtála",
     "language_label": "Language / Teanga",
     "refresh_label": "Athnuaigh de láimh",
+    "show_metadata_label": "Taispeáin tréithe samhla",
     "rank_explanation": (
         "Tá an **Rang** bunaithe ar an scór **Meán**,é féin bunaithe ar na scóir go léir le feiceáil sa tábla."
     ),

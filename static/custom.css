@@ -275,6 +275,17 @@ input[type="radio"] {
     border-radius: 50% !important;
 }
 
+.metadata-squarebox input[type="checkbox"] {
+    appearance: auto !important;
+    -webkit-appearance: checkbox !important;
+    accent-color: #169b62 !important;
+    border-radius: 2px !important;
+}
+
+.metadata-squarebox label {
+    border-radius: 6px !important;
+}
+
 fieldset label:hover {
     background: #f5fbf7 !important;
 }

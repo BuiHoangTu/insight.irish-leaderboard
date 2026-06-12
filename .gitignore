@@ -7,6 +7,8 @@ __pycache__/
 ## IDE
 # VS Code
 .vscode/
+# libreoffice or microsoft office
+.~lock*#
 
 # local test
 test.*
