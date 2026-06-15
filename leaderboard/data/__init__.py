@@ -95,31 +95,6 @@ def identify_benchmark_columns(df: pd.DataFrame):
     return benchmark_cols
 
 
-def rank_by_benchmark_coverage(score_counts: pd.Series, averages: pd.Series) -> pd.Series:
-    ranks = pd.Series(pd.NA, index=averages.index, dtype="Int64")
-    ranking = pd.DataFrame({
-        "score_count": score_counts,
-        "average": averages,
-    })
-    ranking = ranking[ranking["average"].notna()]
-    ranking = ranking.sort_values(
-        by=["score_count", "average"],
-        ascending=[False, False],
-        na_position="last",
-    )
-
-    last_key = None
-    current_rank = 0
-    for position, (idx, row) in enumerate(ranking.iterrows(), start=1):
-        key = (row["score_count"], row["average"])
-        if key != last_key:
-            current_rank = position
-            last_key = key
-        ranks.loc[idx] = current_rank
-
-    return ranks
-
-
 def fetch_data(force=False):
     if (
         not force
@@ -141,13 +116,12 @@ def fetch_data(force=False):
         if benchmark_cols:
             benchmark_scores = numeric_view[benchmark_cols]
             df["Average"] = benchmark_scores.mean(axis=1).round(2)
-            score_counts = benchmark_scores.notna().sum(axis=1)
+            rank_score = benchmark_scores.fillna(0).mean(axis=1)
         else:
             df["Average"] = pd.NA
-            score_counts = pd.Series(0, index=df.index)
+            rank_score = pd.Series(pd.NA, index=df.index)
 
-        avg_num = pd.to_numeric(df["Average"], errors="coerce")
-        df["Rank"] = rank_by_benchmark_coverage(score_counts, avg_num)
+        df["Rank"] = rank_score.rank(method="min", ascending=False).astype("Int64")
 
         preferred_front = [
             "Rank", "Model", "Model Name", "License", "Licence", "Average",
