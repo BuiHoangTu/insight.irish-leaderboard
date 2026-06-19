@@ -9,3 +9,4 @@ Rank,Model,License,Average,Release Date,Context Window,Cost (Input $/M),Cost (Ou
 8,Llama 2-13B,Open,,2023-07-18,4096,,,13B,13B,0,31.5,50.69,8.2,,
 9,Gpt-3.5-turbo,Proprietary,,2023-03-01,16385,$0.50,$1.50,,,,22.2,,27.8,,
 10,Gemini-2.5-flash,Proprietary,,2025-06-17,1048576,$0.30,$2.50,,,66.7,84.81,76.54,64.7,,
+,Claude-opus-4.8,Proprietary,,2026-05-28,,,,,,57.53,86.58,65.49,,,
