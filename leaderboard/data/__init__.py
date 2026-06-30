@@ -106,6 +106,7 @@ def saturation_weighted_average(
     benchmark_cols: list[str] | None = None,
     higher_is_better: dict[str, bool] | None = None,
     epsilon: float = 1e-9,
+    missing_score_value: float | None = None,
 ) -> tuple[pd.DataFrame, pd.Series]:
     """
     Computes a saturation-adjusted weighted average:
@@ -118,6 +119,10 @@ def saturation_weighted_average(
     Returns:
         leaderboard: dataframe with normalized scores and final weighted_score
         weights: benchmark weights
+
+    If missing_score_value is set, missing normalized benchmark scores use that value
+    in the final weighted_score. If None, missing benchmark weights are renormalized
+    per model.
     """
     df = df.copy()
 
@@ -163,11 +168,14 @@ def saturation_weighted_average(
     else:
         weights = raw_weights / raw_weights.sum()
 
-    weighted_scores = norm.mul(weights, axis=1).sum(axis=1, skipna=True)
+    if missing_score_value is None:
+        weighted_scores = norm.mul(weights, axis=1).sum(axis=1, skipna=True)
 
-    # Renormalize per row when some benchmark results are missing
-    available_weight = norm.notna().mul(weights, axis=1).sum(axis=1)
-    weighted_scores = weighted_scores / available_weight.replace(0, np.nan)
+        # Renormalize per row when some benchmark results are missing
+        available_weight = norm.notna().mul(weights, axis=1).sum(axis=1)
+        weighted_scores = weighted_scores / available_weight.replace(0, np.nan)
+    else:
+        weighted_scores = norm.fillna(missing_score_value).mul(weights, axis=1).sum(axis=1)
 
     leaderboard = pd.concat(
         [
@@ -209,9 +217,15 @@ def fetch_data(force=False):
                 benchmark_cols=benchmark_cols,
             )
             weighted_score = weighted_leaderboard["weighted_score"].reindex(df.index)
-            # Display on the same 0-100 scale as the benchmark columns; ranking uses the raw 0-1 score.
+            # Display on the same 0-100 scale as the benchmark columns.
             df[WEIGHTED_AVERAGE_COL] = (weighted_score * 100).round(2)
-            rank_score = benchmark_scores.fillna(0).mean(axis=1)
+            ranking_leaderboard, _ranking_weights = saturation_weighted_average(
+                df,
+                model_col=model_col,
+                benchmark_cols=benchmark_cols,
+                missing_score_value=0,
+            )
+            rank_score = ranking_leaderboard["weighted_score"].reindex(df.index)
         else:
             df["Average"] = pd.NA
             df[WEIGHTED_AVERAGE_COL] = pd.NA
