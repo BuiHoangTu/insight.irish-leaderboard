@@ -16,7 +16,7 @@ TEXT = {
     "refresh_label": "Manual Refresh",
     "show_metadata_label": "Show model attributes",
     "rank_explanation": (
-        "**Rank** is based on the **Average (Mean)** across all benchmark score columns shown in the table."
+        "**Rank** is based on the **Weighted Average**, a saturation-adjusted score across benchmark columns."
     ),
     "methodology_title": "Irish LLM Benchmark Methodology",
     "methodology_body": """
@@ -44,7 +44,7 @@ Planned benchmark focusing on Irish language and Ireland-relevant capabilities a
 
 ### Aggregation
 
-Scores across the benchmarks are aggregated into an overall ranking **Average**.
+Scores across the benchmarks are aggregated into a **Weighted Average**. Each benchmark is min-max normalized, then weighted by its interquartile range and remaining headroom, using `IQR(normalized scores) * (1 - median(normalized scores))`. The displayed Weighted Average ignores missing benchmark results and renormalizes available weights per model; ranking uses the same weighted method with missing normalized scores treated as `0`.
 
 ### References
 
@@ -83,5 +83,7 @@ If you would like to submit a model, report an issue, or contact the research te
     },
 }
 
-TABLE_HEADERS = {}
+TABLE_HEADERS = {
+    "weighted average": "Weighted Average",
+}
 LICENSE_VALUES = {}

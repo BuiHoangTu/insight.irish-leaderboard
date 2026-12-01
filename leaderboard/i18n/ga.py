@@ -16,7 +16,7 @@ TEXT = {
     "refresh_label": "Athnuaigh de láimh",
     "show_metadata_label": "Taispeáin tréithe samhla",
     "rank_explanation": (
-        "Tá an **Rang** bunaithe ar an scór **Meán**,é féin bunaithe ar na scóir go léir le feiceáil sa tábla."
+        "Tá an **Rang** bunaithe ar an **Meán Ualaithe**, scór coigeartaithe de réir sáithithe thar na tagarmharcanna."
     ),
     "methodology_title": "ModhOibre Chlár Ceannais LLM na Gaeilge",
     "methodology_body": """
@@ -44,7 +44,7 @@ Tagarmharc beartaithe a dhíreoidh ar an nGaeilge agus ar chumais a bhaineann le
 
 ### Comhiomlánú
 
-Comhiomlánaítear na scóir ó na tagarmharcanna i rangú foriomlán, **Meán**.
+Comhiomlánaítear na scóir ó na tagarmharcanna ina **Meán Ualaithe**. Déantar gach tagarmharc a normalú le min-max, agus ansin cuirtear ualach air de réir a raoin idircheathairíligh agus an spáis atá fágtha ag an mbarr: `IQR(scóir normalaithe) * (1 - airmheán(scóir normalaithe))`. Sa Mheán Ualaithe a thaispeántar, fágtar torthaí tagarmhairc atá in easnamh ar lár agus athnormalúitear na hualaí atá ar fáil don tsamhail; sa rangú, úsáidtear an modh ualaithe céanna agus caitear le scóir normalaithe atá in easnamh mar `0`.
 
 ### Tagairtí
 
@@ -89,6 +89,7 @@ TABLE_HEADERS = {
     "model name": "Samhail",
     "license": "Ceadúnas",
     "licence": "Ceadúnas",
+    "weighted average": "Meán Ualaithe",
     "average": "Meán",
     "release date": "Dáta Seolta",
     "context window": "Raon",
